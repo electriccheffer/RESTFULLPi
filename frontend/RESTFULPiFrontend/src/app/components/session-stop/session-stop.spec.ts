@@ -7,7 +7,8 @@ import { Injectable, Provider } from '@angular/core';
 import { Log } from '../../generated/models';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {RestartService} from '../../services/session-restart.service';
+import {RestartService, SessionRestartService} from '../../services/session-restart.service';
+import { SessionStartService } from '../../services/session-start.service';
 
 @Injectable({
   providedIn:"root"
@@ -379,3 +380,39 @@ describe('SessionStopIntegrationTest',() => {
   });
 
 });
+
+describe("SessionRestart service integration test", () => {
+
+  let service:SessionStopService; 
+  let restartService:SessionRestartService; 
+  let component:SessionStop; 
+  let fixture:ComponentFixture<SessionStop>;
+  let httpMock:HttpTestingController; 
+
+  beforeEach( async () => {
+
+   await TestBed.configureTestingModule({
+      imports:[SessionStop], 
+      providers:[
+        SessionStopService,
+        {provide:RestartService, useClass:SessionRestartService}, 
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    }).compileComponents();
+    fixture = TestBed.createComponent(SessionStop); 
+    component = fixture.componentInstance; 
+    httpMock = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(SessionStopService);
+    restartService = TestBed.inject(SessionRestartService);
+    await fixture.whenStable(); 
+
+  }); 
+
+  it("should create", () => {
+    expect(component).toBeTruthy(); 
+  }); 
+  
+
+  
+}); 
