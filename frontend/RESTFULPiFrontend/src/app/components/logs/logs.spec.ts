@@ -13,6 +13,7 @@ import { StartStatus } from '../../generated/models';
 import { SessionStop } from '../session-stop/session-stop';
 import { By } from '@angular/platform-browser';
 import { provideMockSessionRestartService } from '../session-stop/session-stop.spec';
+import { RefreshLogsService } from '../../services/refresh.service';
 @Injectable({
 
   providedIn:'root',
@@ -440,5 +441,34 @@ describe("Integration Test with Logs and SessionStartService",()=>{
       const logInstance = logSession.componentInstance as SessionStop;
       expect(logInstance.log).toEqual(exampleLog); 
     }); 
+  }); 
+
+  describe("Logs component RefreshLogsService Integration Test", () => {
+      
+      let service:RefreshLogsService; 
+      let component:Logs; 
+      let fixture:ComponentFixture<Logs>; 
+      let httpMock:HttpTestingController; 
+
+      beforeEach(() => {
+        TestBed.configureTestingModule({
+          providers:[
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            RefreshLogsService,
+            LogService
+          ]
+        }).compileComponents(); 
+
+        fixture = TestBed.createComponent(Logs); 
+        component = fixture.componentInstance; 
+        httpMock = TestBed.inject(HttpTestingController); 
+        service = TestBed.inject(RefreshLogsService); 
+      });
+
+      it("does create",() => {
+        expect(component).toBeTruthy(); 
+      }); 
+
   }); 
 

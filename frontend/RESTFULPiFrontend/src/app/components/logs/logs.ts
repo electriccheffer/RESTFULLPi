@@ -6,6 +6,7 @@ import { single, Subject, takeUntil } from 'rxjs';
 import { SessionStartService } from '../../services/session-start.service';
 import { SessionStop } from '../session-stop/session-stop';
 import {RestartService } from '../../services/session-restart.service';
+import { RefreshLogsService } from '../../services/refresh.service';
 
 @Component({
   selector: 'app-logs',
@@ -20,7 +21,9 @@ export class Logs implements OnDestroy {
   
   private readonly destroy$ = new Subject<void>(); 
 
-  constructor(private logService:LogService,private sessionStartService:SessionStartService){}
+  constructor(private logService:LogService,
+              private sessionStartService:SessionStartService,
+              private refreshLogsService:RefreshLogsService){}
 
   ngOnInit():void{
 

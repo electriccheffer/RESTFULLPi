@@ -1,5 +1,4 @@
 + Frontend development for POST /logs/sessions/{id}/start (11/30 - 12/4)
-	- LogRefreshService Unit tests 
 	- Mock classes for LogRefreshService and Integration tests for component services
 		= SessionStart 
 		= SessionStop
