@@ -437,4 +437,27 @@ describe("SessionRestart service integration test", () => {
     expect(htmlStatus?.textContent)?.toContain("Session Restarted"); 
   }); 
   
+  it("One active stopped session restart error",() => {
+
+    fixture.componentRef.setInput('log',{name:"file.gpx",
+      id: "xyz",
+      active:true});
+    fixture.detectChanges();  
+    
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector('button'); 
+    expect(button).not.toBeNull(); 
+    button?.click(); 
+    const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz/stop"); 
+    expect(request.request.method).toBe("POST"); 
+    request.flush('Internal Server Error',{status:500,statusText:"Server Error"});
+    
+    fixture.detectChanges(); 
+    const htmlStatus = compiled.querySelector('.restart-status p');
+    expect(htmlStatus)?.toBeNull();
+    const errorMessage = compiled.querySelector('.error-info p'); 
+    expect(errorMessage?.textContent)?.toContain("Server Error");
+
+  }); 
+
 }); 
