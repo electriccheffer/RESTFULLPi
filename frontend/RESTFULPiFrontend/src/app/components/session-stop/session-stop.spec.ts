@@ -413,6 +413,28 @@ describe("SessionRestart service integration test", () => {
     expect(component).toBeTruthy(); 
   }); 
   
+  it("One active session as stopped restart success", () => {
 
+    fixture.componentRef.setInput('log',{
+      id:"xyz",
+      name:"tstfile",
+      active:false
+    }); 
+    fixture.detectChanges(); 
+    const status:RestartStatus = {success:true}; 
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector('button'); 
+    expect(button).not.toBeNull(); 
+    expect(button?.textContent)?.toContain("Restart Session");
+    button?.click(); 
+    const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz/restart"); 
+    expect(request.request.method).toBe("POST"); 
+    request.flush(status); 
+
+    fixture.detectChanges(); 
+    const htmlStatus = compiled.querySelector('.restart-status p'); 
+    expect(htmlStatus).not.toBeNull(); 
+    expect(htmlStatus?.textContent)?.toContain("Session Restarted"); 
+  }); 
   
 }); 

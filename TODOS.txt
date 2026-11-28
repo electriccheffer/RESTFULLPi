@@ -1,29 +1,36 @@
-+ Frontend development for POST /logs/sessions/{id}/start
-	- Service Component integration (11/24)
-+ Backend developement for POST /logs/sessions/{id}/start
-	- Handler Development (11/25)
-	- Session Manager Development(11/26)
-	- Integration Test(11/30)
-+ Frontend developement for GET /logs/{id}
-	- Componenet Developement(12/1) 
-	- Service Developement(12/2)
-+ Backend developement for GET /logs/{id}
-	- Handler Developement (12/3)
-	- Session Manager Developement(12/4) 
-	- Integration test (12/7)
-+ Frontend developement for DELETE /logs/{id}
-	- Component Development(12/8)
-	- Service Development(12/9)
-	- Integration test(12/10)
-+ Backend developement for DELETE /logs/{id}
-	- Handler development (12/11)
-	- Session Manager Development (12/14)
-	- Integration Test (12/15)
-+ Introduce error logging for uncaught errors (12/18)
-+ Stationary Test Sample(12/21)
-+ Put into QGIS (12/22) 
-+ Kalmen filtering (12/25)
-+ Battery for pi 
-+ Active logging test
-+ Put into QGIS
-+ Deployment prep(1/1)
++ Frontend development for POST /logs/sessions/{id}/start (11/30 - 12/4)
+	- Service Component integration 
+	- LogRefreshService Unit tests 
+	- Mock classes for LogRefreshService and Integration tests for component services
+		= SessionStart 
+		= SessionStop
+		= SessionRestart
+	- Log Component integration test 
+	- Homepage integration test
++ Backend developement for POST /logs/sessions/{id}/start (12/7 - 12/11 )
+	- Handler Development 
+	- Session Manager Development
+	- Integration Test
++ Frontend developement for GET /logs/{id} (12/14 - 12/18)
+	- Componenet Developement 
+	- Service Developement
++ Backend developement for GET /logs/{id} (12/21 - 12/25)
+	- Handler Developement 
+	- Session Manager Developement 
+	- Integration test 
++ Frontend developement for DELETE /logs/{id} (12/28 - 1/1)
+	- Component Development
+	- Service Development
+	- Integration test
++ Backend developement for DELETE /logs/{id} (1/4 -1/8)
+	- Handler development 
+	- Session Manager Development 
+	- Integration Test 
++ Introduce error logging for uncaught errors (1/11)
++ Stationary Test Sample (1/12)
++ Put into QGIS(1/13)
++ Kalmen filtering(1/14 - 1/15) 
++ Battery for pi (1/18)
++ Active logging test (1/20)
++ Put into QGIS (1/21)
++ Deployment prep (1/22 - 1/29)
