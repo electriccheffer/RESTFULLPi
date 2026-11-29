@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/
 import { Log } from '../../generated/models/log';
 import { LogService } from '../../services/log.service';
 import { CommonModule } from '@angular/common';
-import { single, Subject, takeUntil } from 'rxjs';
+import { single, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { SessionStartService } from '../../services/session-start.service';
 import { SessionStop } from '../session-stop/session-stop';
 import {RestartService } from '../../services/session-restart.service';
 import { RefreshLogsService } from '../../services/refresh.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-logs',
@@ -27,11 +28,16 @@ export class Logs implements OnDestroy {
 
   ngOnInit():void{
 
-    this.getLogs();
     this.sessionStartService.sessionStarted$.pipe(takeUntil(this.destroy$)).    
       subscribe(() => {
         this.getLogs();
       });
+    this.refreshLogsService.refresh$.pipe(
+      startWith(undefined),
+      switchMap(() => this.logService.getLogs())
+    ).subscribe((newLogs) => {
+      this.logs.set(newLogs); 
+    });
   }
 
   getLogs():void{

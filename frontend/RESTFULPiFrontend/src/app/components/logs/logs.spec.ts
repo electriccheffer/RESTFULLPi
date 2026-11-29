@@ -456,7 +456,8 @@ describe("Integration Test with Logs and SessionStartService",()=>{
             provideHttpClient(),
             provideHttpClientTesting(),
             RefreshLogsService,
-            LogService
+            LogService,
+            ... provideMockSessionRestartService()
           ]
         }).compileComponents(); 
 
@@ -466,8 +467,34 @@ describe("Integration Test with Logs and SessionStartService",()=>{
         service = TestBed.inject(RefreshLogsService); 
       });
 
+      afterEach(() => {
+        httpMock.verify(); 
+      }); 
+
       it("does create",() => {
         expect(component).toBeTruthy(); 
+      }); 
+
+      it("responds to signal from service success flush new logs", () => {
+
+        const logs:Log[] = []; 
+        fixture.detectChanges();
+        const logsRequest = httpMock.expectOne('http://192.168.4.1:8080/logs');
+        expect(logsRequest.request.method).toBe("GET"); 
+        logsRequest.flush(logs); 
+
+        const log:Log = {name:"gpsfile.gpx",id:"xyz",active:true}; 
+        const newLogs:Log[] = [log]; 
+        service.triggerRefresh(); 
+        const refreshRequest = httpMock.expectOne('http://192.168.4.1:8080/logs'); 
+        expect(refreshRequest.request.method).toBe("GET"); 
+        refreshRequest.flush(newLogs); 
+
+        fixture.detectChanges(); 
+        const compiled = fixture.nativeElement as HTMLElement; 
+        const renderedLogs = compiled.querySelector(`[data-testid="logName-${log.name}"]`);
+        expect(renderedLogs).not.toBeNull();
+        expect(renderedLogs?.textContent)?.toContain('gpsfile.gpx'); 
       }); 
 
   }); 
