@@ -286,8 +286,12 @@ describe("HomePage Component Integration Test",() => {
 
     const postRequest = httpTesting.expectOne('http://192.168.4.1:8080/logs/sessions'); 
     expect(postRequest.request.method).toBe('POST');
-    postRequest.flush('',{status:500,statusText:'Internal Server Error'});
+    postRequest.flush({message:"Internal Server Error"},{status:500,statusText:'Internal Server Error'});
     
+
+    const refreshRequest = httpTesting.expectOne('http://192.168.4.1:8080/logs'); 
+    expect(refreshRequest.request.method).toBe("GET"); 
+    refreshRequest.flush([]); 
     fixture.detectChanges(); 
 
     const compiled = fixture.nativeElement as HTMLElement;

@@ -24,15 +24,9 @@ export class Logs implements OnDestroy {
   errorMessage = signal<string | null>(null); 
 
   constructor(private logService:LogService,
-              private sessionStartService:SessionStartService,
               private refreshLogsService:RefreshLogsService){}
 
   ngOnInit():void{
-
-    this.sessionStartService.sessionStarted$.pipe(takeUntil(this.destroy$)).    
-      subscribe(() => {
-        this.getLogs();
-      });
     this.refreshLogsService.refresh$.pipe(
       startWith(undefined),
       switchMap(() => this.logService.getLogs())

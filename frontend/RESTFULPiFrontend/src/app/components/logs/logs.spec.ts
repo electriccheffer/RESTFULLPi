@@ -247,63 +247,12 @@ describe("Logs Component LogService Integration test",() => {
 
 }); 
 
-describe("Logs Session Service with Mock SesssionStartService",() =>{
+describe("Integration Test with Logs and SessionStartComponent",()=>{
 
-  let component: Logs;
-  let fixture: ComponentFixture<Logs>;
-  let mockLogService: MockLogService ; 
-  let mockSessionStartService: MockSessionStartService; 
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Logs],
-      providers:[{
-
-        provide:LogService,
-        useClass:MockLogService,
-        },{
-        provide:SessionStartService,
-        useClass:MockSessionStartService
-        },
-        ... provideMockSessionRestartService(), 
-      ]
-    }).compileComponents();
-    mockLogService = TestBed.inject(LogService)as unknown as MockLogService;
-    mockSessionStartService = TestBed.inject(SessionStartService) as unknown as MockSessionStartService; 
-    fixture = TestBed.createComponent(Logs);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-
-  it('Integration Test for LogsComponent with SessionStartService',() => {
-
-    const expectedLog:Log = {name:'09_01_2026.gpx'}; 
-    const expectedLogs:Log[] = [expectedLog]; 
-    fixture.detectChanges();
-
-    mockLogService.setLogs(expectedLogs); 
-    mockSessionStartService.startSession().subscribe();
-    fixture.detectChanges(); 
-    const compiled = fixture.nativeElement as HTMLElement; 
-    const rows = compiled.querySelector(`[data-testid="logName-${expectedLog.name}"]`);
-    expect(rows).not.toBeNull();
-    expect(rows?.textContent?.trim()).toBe(expectedLog.name); 
-
-  });
-
-});
-
-describe("Integration Test with Logs and SessionStartService",()=>{
-
-  let component:Logs; 
-  let fixture:ComponentFixture<Logs>; 
-  let sessionStartService:SessionStartService; 
-  let logService:LogService; 
+  let logsComponent:Logs;  
+  let logsFixture:ComponentFixture<Logs>; 
+  let sessionStartComponent:SessionStart;
+  let sessionStartFixture:ComponentFixture<SessionStart>;  
   let httpTesting: HttpTestingController; 
 
   beforeEach(async() => {
@@ -313,28 +262,28 @@ describe("Integration Test with Logs and SessionStartService",()=>{
       providers:[
         provideHttpClient(),
         provideHttpClientTesting(),
-        SessionStartService,
-        LogService,
+        SessionStart,
+        Logs,
         ... provideMockSessionRestartService(), 
       ]
     }).compileComponents();
 
-    sessionStartService = TestBed.inject(SessionStartService);
+    sessionStartFixture = TestBed.createComponent(SessionStart)
+    sessionStartComponent = sessionStartFixture.componentInstance; 
     httpTesting = TestBed.inject(HttpTestingController);
-    logService = TestBed.inject(LogService);
-    fixture = TestBed.createComponent(Logs);
-    component = fixture.componentInstance; 
+    logsFixture = TestBed.createComponent(Logs);
+    logsComponent = logsFixture.componentInstance; 
   });
-    afterEach(() => {
+
+  afterEach(() => {
 
       httpTesting.verify();
 
-    }); 
+  }); 
 
     it("Should Initialize and Create",() => {
-
-      expect(component).toBeTruthy(); 
-
+      expect(logsComponent).toBeTruthy(); 
+      expect(sessionStartComponent).toBeTruthy(); 
     });
 
     it("Success case log created",() => {
@@ -342,13 +291,16 @@ describe("Integration Test with Logs and SessionStartService",()=>{
       const expectedLog:Log = {name:'09_01_2026.gpx'}; 
       const expectedLogs:Log[] = [expectedLog]; 
       const expectedSessionResponse:StartStatus = {name:'09_01_2026.gpx'}; 
-      fixture.detectChanges();
+      logsFixture.detectChanges();
       
       const initialGet = httpTesting.expectOne('http://192.168.4.1:8080/logs'); 
       expect(initialGet.request.method).toBe("GET"); 
       initialGet.flush([]);
 
-      sessionStartService.startSession().subscribe();
+      const sessionStartCompiled = sessionStartFixture.nativeElement as HTMLElement; 
+      const sessionStartButton = sessionStartCompiled.querySelector('button'); 
+      expect(sessionStartButton).not.toBeNull(); 
+      sessionStartButton?.click(); 
 
       const request = httpTesting.expectOne('http://192.168.4.1:8080/logs/sessions');
       expect(request.request.method).toBe("POST");
@@ -358,9 +310,9 @@ describe("Integration Test with Logs and SessionStartService",()=>{
       expect(getRequest.request.method).toBe("GET");
       getRequest.flush(expectedLogs); 
 
-      fixture.detectChanges();
+      logsFixture.detectChanges();
       
-      const compiled = fixture.nativeElement as HTMLElement; 
+      const compiled = logsFixture.nativeElement as HTMLElement; 
       const rows = compiled.querySelector(`[data-testid="logName-${expectedLog.name}"]`);
       expect(rows).not.toBeNull();
       expect(rows?.textContent?.trim()).toContain(expectedLog.name); 
@@ -368,29 +320,29 @@ describe("Integration Test with Logs and SessionStartService",()=>{
 
     it("Failure case no log created ", () =>{
 
-      fixture.detectChanges(); 
+      logsFixture.detectChanges(); 
       const initialGet = httpTesting.expectOne('http://192.168.4.1:8080/logs');
       expect(initialGet.request.method).toBe("GET");
       initialGet.flush([]);
 
-      let errorResponse:boolean = false; 
 
-      sessionStartService.startSession().subscribe({
+      const sessionStartCompiled = sessionStartFixture.nativeElement as HTMLElement; 
+      const sessionStartButton = sessionStartCompiled.querySelector('button'); 
+      expect(sessionStartButton).not.toBeNull(); 
+      sessionStartButton?.click(); 
 
-        next: () => console.log('No error thrown'),
-        error: (err) => {errorResponse = true;}
-        });
-      
       const postRequest = httpTesting.expectOne('http://192.168.4.1:8080/logs/sessions');
       expect(postRequest.request.method).toBe("POST");
-      postRequest.flush('',{status:500,statusText:'Internal Server Error'});
-      expect(errorResponse).toBe(true);
+      postRequest.flush({message:"Internal Server Error"},{status:500,statusText:'Internal Server Error'});
 
-      fixture.detectChanges(); 
+      const refreshRequest = httpTesting.expectOne('http://192.168.4.1:8080/logs');
+      expect(refreshRequest.request.method).toBe("GET"); 
+      refreshRequest.flush([]); 
+      logsFixture.detectChanges(); 
 
-      const pageData = fixture.nativeElement.querySelector('.empty-log-list'); 
+      const pageData = logsFixture.nativeElement.querySelector('.empty-log-list'); 
       expect(pageData).toBeTruthy(); 
-      expect(pageData.textContent).toContain('no current logs');
+      expect(pageData.textContent).toContain('There are no current logs');
     }); 
 
   });
