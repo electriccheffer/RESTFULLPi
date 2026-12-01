@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StartStatus } from '../../generated/models';
 import { SessionStartService } from '../../services/session-start.service';
@@ -13,7 +13,7 @@ import { RefreshLogsService } from '../../services/refresh.service';
 export class SessionStart {
 
   startStatus?:StartStatus; 
-  errorMessage?:string; 
+  errorMessage = signal<string | null>(null);  
 
   constructor(private startSessionService:SessionStartService, 
                private logRefresh:RefreshLogsService){}
@@ -26,14 +26,14 @@ export class SessionStart {
 
   startLogging():void{
     this.startStatus = undefined;
-    this.errorMessage = undefined; 
     this.startSessionService.startSession().subscribe({
       next:(data)=>{
         this.startStatus = data;
-        this.logRefresh.triggerRefresh(); 
+        this.logRefresh.triggerRefresh();
+        this.errorMessage.set(null);
       },
       error: (err) => {
-        this.errorMessage = err.statusText;
+        this.errorMessage.set(err?.statusText);
         this.logRefresh.triggerRefresh(); 
       }
 

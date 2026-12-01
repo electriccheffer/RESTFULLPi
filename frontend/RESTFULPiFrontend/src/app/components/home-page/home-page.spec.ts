@@ -294,6 +294,11 @@ describe("HomePage Component Integration Test",() => {
     refreshRequest.flush([]); 
     fixture.detectChanges(); 
 
+    const sessionStartError = fixture.nativeElement as HTMLElement; 
+    const errorMessage = sessionStartError.querySelector('app-session-start .error-message'); 
+    expect(errorMessage).not.toBeNull(); 
+    expect(errorMessage?.textContent).toContain('Internal Server Error'); 
+
     const compiled = fixture.nativeElement as HTMLElement;
     const statusRows = compiled.querySelector('status')?.textContent; 
     expect(statusRows).not.toBeNull(); 
@@ -304,6 +309,7 @@ describe("HomePage Component Integration Test",() => {
     expect(logFiles).toBeTruthy(); 
     expect(logFiles?.textContent?.trim()).toContain('no current logs'); 
 
+    
   }); 
 
 
