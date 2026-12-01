@@ -126,8 +126,6 @@ describe('Logs', () => {
     const message = compiled.querySelector('.error-info p');
     expect(message).not.toBeNull(); 
     expect(message?.textContent).toContain(errorMessage); 
-    
-    
   }); 
 });
 
@@ -232,7 +230,21 @@ describe("Logs Component LogService Integration test",() => {
     expect(rowsTwo?.textContent?.trim()).toBe(logTwo.name);
   });
 
-  
+  it('Integration Test for error case',() => {
+
+    fixture.detectChanges(); 
+    const request = httpTesting.expectOne('http://192.168.4.1:8080/logs'); 
+    expect(request.request.method).toBe("GET"); 
+    request.flush({message:"Internal Server Error"},{status:500,statusText:'Internal Server Error'});
+
+    fixture.debugElement.injector.get(ChangeDetectorRef).detectChanges();
+    fixture.detectChanges(); 
+
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const errorMessage = compiled.querySelector('.error-info p'); 
+    expect(errorMessage).not.toBeNull(); 
+    expect(errorMessage?.textContent).toContain("Internal Server Error"); 
+  }); 
 
 }); 
 
