@@ -15,6 +15,8 @@ import { StartStatus } from '../../generated/models';
 import { StopStatus } from '../../generated/models/stop-status';
 import { SessionStopService } from '../../services/session-stop';
 import { provideMockSessionRestartService } from '../session-stop/session-stop.spec';
+import { By } from '@angular/platform-browser';
+import { Logs } from '../logs/logs';
 
 describe('HomePage component level test', () => {
   let component: HomePage;
@@ -195,6 +197,28 @@ describe("HomePage Component Integration Test",() => {
     expect(logsRows).toBe(log.name); 
   });
 
+
+  it("Integration test error case get logs",() => {
+    
+    fixture.detectChanges(); 
+    const logsRequest = httpTesting.expectOne('http://192.168.4.1:8080/logs');
+    expect(logsRequest.request.method).toBe("GET"); 
+    logsRequest.flush({message:"Internal Server Error"},
+                      {status:500, statusText:"Internal Server Error"});
+    
+    const statusRequest = httpTesting.expectOne('http://192.168.4.1:8080/status');
+    expect(statusRequest.request.method).toBe('GET');
+    statusRequest.flush({device:"RESTFULPi",status:"Online"});
+    fixture.detectChanges(); 
+
+    const errorCompiled = fixture.nativeElement as HTMLElement; 
+    const errorMessage = errorCompiled.querySelector('app-logs .error-info p');
+    expect(errorMessage).not.toBeNull(); 
+    expect(errorMessage?.textContent).toContain("Internal Server Error"); 
+  
+    
+  }); 
+
   it('Integration Test SessionStart',() => {
 
     const log:Log = {name:"09_02_2026.gpx"}; 
@@ -278,6 +302,8 @@ describe("HomePage Component Integration Test",() => {
 
   }); 
 
+
+  
 });
 
 

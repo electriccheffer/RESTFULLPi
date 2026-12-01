@@ -21,7 +21,7 @@ export class Logs implements OnDestroy {
   logs = signal<Log[]>([]); 
   
   private readonly destroy$ = new Subject<void>(); 
-  errorMessage?:string; 
+  errorMessage = signal<string | null>(null); 
 
   constructor(private logService:LogService,
               private sessionStartService:SessionStartService,
@@ -41,7 +41,7 @@ export class Logs implements OnDestroy {
         this.logs.set(newLogs); 
       },
       error: (err) => {
-        this.errorMessage = err.statusText; 
+        this.errorMessage.set(err?.statusText); 
       }
     });
   }
@@ -53,7 +53,7 @@ export class Logs implements OnDestroy {
         this.logs.set(data ?? []);
       }, error: (err) => {
         this.logs.set([]);
-        this.errorMessage = err.statusText;  
+        this.errorMessage.set(err?.statusText); 
       }
     }); 
 

@@ -7,9 +7,9 @@
     </thead>
     
     <tbody>
-        @if(errorMessage){
+        @if(errorMessage()){
           <div class="error-info">
-            <p>Error reading logs:{{errorMessage}}</p>
+            <p>Error reading logs:{{errorMessage()}}</p>
           </div>
         }
         @else if (logs().length === 0) {

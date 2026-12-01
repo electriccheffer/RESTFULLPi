@@ -237,7 +237,6 @@ describe("Logs Component LogService Integration test",() => {
     expect(request.request.method).toBe("GET"); 
     request.flush({message:"Internal Server Error"},{status:500,statusText:'Internal Server Error'});
 
-    fixture.debugElement.injector.get(ChangeDetectorRef).detectChanges();
     fixture.detectChanges(); 
 
     const compiled = fixture.nativeElement as HTMLElement; 
