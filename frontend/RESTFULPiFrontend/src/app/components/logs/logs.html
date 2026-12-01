@@ -7,7 +7,12 @@
     </thead>
     
     <tbody>
-        @if (logs().length === 0) {
+        @if(errorMessage){
+          <div class="error-info">
+            <p>Error reading logs:{{errorMessage}}</p>
+          </div>
+        }
+        @else if (logs().length === 0) {
           <tr>
             <td colspan="2" class='empty-log-list'>There are no current logs</td>
           </tr>

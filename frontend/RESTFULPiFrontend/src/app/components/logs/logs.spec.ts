@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, tick } from '@angular/core/testing';
 import {LogService} from '../../services/log.service';
 import { Logs } from './logs';
-import { Observable,of } from 'rxjs';
+import { Observable,of, throwError } from 'rxjs';
 import {Log} from '../../generated/models/log';
 import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -22,6 +22,7 @@ import { RefreshLogsService } from '../../services/refresh.service';
 export class MockLogService extends LogService{
 
   private logs:Log[] = [];
+  private errorMessage:string = ""; 
 
   setLogs(newLogs:Log[]):void{
 
@@ -29,8 +30,16 @@ export class MockLogService extends LogService{
   }
 
   override getLogs():Observable<Log[]>{
-
+    if(this.errorMessage !== ""){
+      return throwError(() => ({
+        statusText:this.errorMessage
+      }));
+    }
     return of(this.logs); 
+  }
+
+  setError(errorMessage:string){
+    this.errorMessage = errorMessage; 
   }
 
 }
@@ -104,6 +113,22 @@ describe('Logs', () => {
     expect(cellTwo?.textContent?.trim()).toBe('firstLog');
   })
 
+  it('error case',() => {
+    
+    const errorMessage = "Internal Server Error"; 
+    mockLogService.setError(errorMessage);
+    fixture = TestBed.createComponent(Logs); 
+    component = fixture.componentInstance; 
+    fixture.detectChanges();
+    component.ngOnInit(); 
+    fixture.detectChanges(); 
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const message = compiled.querySelector('.error-info p');
+    expect(message).not.toBeNull(); 
+    expect(message?.textContent).toContain(errorMessage); 
+    
+    
+  }); 
 });
 
 describe("Logs Component LogService Integration test",() => {
@@ -496,6 +521,8 @@ describe("Integration Test with Logs and SessionStartService",()=>{
         expect(renderedLogs).not.toBeNull();
         expect(renderedLogs?.textContent)?.toContain('gpsfile.gpx'); 
       }); 
+
+     
 
   }); 
 

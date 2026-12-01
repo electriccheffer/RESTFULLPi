@@ -1,5 +1,6 @@
 + Frontend development for POST /logs/sessions/{id}/start (11/30 - 12/4)
 	- Log Component integration test 
+		= Get logs error test needed unit, integration with homepage and service level
 	- Mock classes for LogRefreshService and Integration tests for component services
 		= SessionStart 
 		= SessionStop
