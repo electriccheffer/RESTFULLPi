@@ -14,6 +14,7 @@ import { SessionStop } from '../session-stop/session-stop';
 import { By } from '@angular/platform-browser';
 import { provideMockSessionRestartService } from '../session-stop/session-stop.spec';
 import { RefreshLogsService } from '../../services/refresh.service';
+import { StopStatus } from '../../generated/models/stop-status';
 @Injectable({
 
   providedIn:'root',
@@ -410,7 +411,7 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
         name:'file.gpx',
         id:'xyz',
         active:true};   
-      let logList:Log[] = [exampleLog]; 
+      const logList:Log[] = [exampleLog]; 
       const request = httpMock.expectOne('http://192.168.4.1:8080/logs');
       expect(request.request.method).toBe("GET"); 
       request.flush(logList); 
@@ -429,6 +430,46 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
       const logInstance = logSession.componentInstance as SessionStop;
       expect(logInstance.log).toEqual(exampleLog); 
     }); 
+
+    it('Integration Test logs component and session stop component press stop',() => {
+      
+      let log:Log = {
+        name:'file.gpx',
+        id:'xyz',
+        active:true
+      }; 
+      const logList:Log[] = [log]; 
+      const request = httpMock.expectOne('http://192.168.4.1:8080/logs');
+      expect(request.request.method).toBe("GET");
+      request.flush(logList); 
+      fixture.detectChanges(); 
+
+      const compiled = fixture.nativeElement as HTMLElement; 
+      const nonEmptyLogs = compiled.querySelector(`[data-testid="logName-${log.name}"]`);
+      expect(nonEmptyLogs).not.toBeNull();
+      expect(nonEmptyLogs?.textContent).toContain(log.name);  
+      const currentButton = compiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(currentButton).not.toBeNull(); 
+      currentButton?.click();
+
+      let stopStatus:StopStatus = {success:true}; 
+      const stopRequest = httpMock.expectOne('http://192.168.4.1:8080/logs/sessions/xyz/stop'); 
+      expect(stopRequest.request.method).toBe("POST"); 
+      stopRequest.flush(stopStatus); 
+
+      log.active = false;
+      const newLogs:Log[] = [log]; 
+      const refreshRequest = httpMock.expectOne('http://192.168.4.1:8080/logs'); 
+      expect(refreshRequest.request.method).toBe("GET");
+      refreshRequest.flush(newLogs);   
+      fixture.detectChanges(); 
+
+      const restartButton = compiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(restartButton).not.toBeNull(); 
+      expect(restartButton?.textContent).toContain("Restart Session"); 
+
+    }); 
+
   }); 
 
   describe("Logs component RefreshLogsService Integration Test", () => {

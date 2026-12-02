@@ -3,6 +3,8 @@ import { SessionStopService } from '../../services/session-stop';
 import { Log } from '../../generated/models';
 import { RestartStatus, StopStatus } from '../../generated/models/stop-status';
 import { RestartService } from '../../services/session-restart.service';
+import { RefreshLogsService } from '../../services/refresh.service';
+import { NoTrailingSlashPathLocationStrategy } from '@angular/common';
 
 @Component({
   selector: 'app-session-stop',
@@ -19,17 +21,20 @@ export class SessionStop {
   @Input() log!:Log; 
 
   constructor(private service:SessionStopService,
-              private restartService:RestartService){}
+              private restartService:RestartService,
+              private logRefreshService:RefreshLogsService){}
 
   stopSession():void{
       this.service.stopService(this.log.id!).
                           subscribe({
 
                       next:(data)=>{
-                        this.status = data; 
+                        this.status = data;
+                        this.logRefreshService.triggerRefresh();
                       },
                       error:(err)=>{
-                        this.errorMessage = err.statusText;                           
+                        this.errorMessage = err.statusText;
+                        this.logRefreshService.triggerRefresh();                            
                       }
                                   });
   }

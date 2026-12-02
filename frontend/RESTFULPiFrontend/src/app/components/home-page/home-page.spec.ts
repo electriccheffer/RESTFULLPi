@@ -428,8 +428,19 @@ describe("Homepage Integration test Logs, Session Stop",() => {
     const stopSessionRequest = httpMock.expectOne('http://192.168.4.1:8080/logs/sessions/xyz/stop'); 
     expect(stopSessionRequest.request.method).toBe("POST"); 
     stopSessionRequest.flush(stopStatus);
+
+
+    const refreshRequest = httpMock.expectOne("http://192.168.4.1:8080/logs"); 
+    expect(refreshRequest.request.method).toBe("GET"); 
+    log.active = false; 
+    const newLogs:Log[] = [log];
+    refreshRequest.flush(newLogs); 
+
     fixture.detectChanges();
 
+    const buttonText = sessionHomepage.querySelector('app-session-stop button') as HTMLButtonElement; 
+    expect(buttonText).not.toBeNull(); 
+    expect(buttonText?.textContent).toContain("Restart Session");
   }); 
 
 }); 
