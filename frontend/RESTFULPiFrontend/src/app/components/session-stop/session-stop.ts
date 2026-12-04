@@ -1,4 +1,4 @@
-import { Component, Inject, Input } from '@angular/core';
+import { Component, Inject, Input, signal } from '@angular/core';
 import { SessionStopService } from '../../services/session-stop';
 import { Log } from '../../generated/models';
 import { RestartStatus, StopStatus } from '../../generated/models/stop-status';
@@ -15,7 +15,7 @@ import { NoTrailingSlashPathLocationStrategy } from '@angular/common';
 export class SessionStop {
   
   status?:StopStatus;
-  errorMessage:string = ''; 
+  errorMessage = signal<string | null>(null); 
   restartStatus?:RestartStatus; 
  
   @Input() log!:Log; 
@@ -30,10 +30,11 @@ export class SessionStop {
 
                       next:(data)=>{
                         this.status = data;
+                        this.errorMessage.set(null); 
                         this.logRefreshService.triggerRefresh();
                       },
                       error:(err)=>{
-                        this.errorMessage = err.statusText;
+                        this.errorMessage.set( err.statusText);
                         this.logRefreshService.triggerRefresh();                            
                       }
                                   });
@@ -43,10 +44,11 @@ export class SessionStop {
     this.restartService.restartSession(this.log.id!).subscribe({
         next:(data) => {
             this.restartStatus = data;
+            this.errorMessage.set(null);
             this.logRefreshService.triggerRefresh(); 
         },
         error:(err)=>{
-          this.errorMessage = err.statusText; 
+          this.errorMessage.set(err.statusText); 
           this.logRefreshService.triggerRefresh(); 
         }
     });

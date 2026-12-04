@@ -540,7 +540,7 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
     let fixture:ComponentFixture<Logs>; 
     let httpMock:HttpTestingController; 
 
-    beforeAll(() => {
+    beforeEach(() => {
       TestBed.configureTestingModule({
         providers:[
           provideHttpClient(),
@@ -600,8 +600,6 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
       const refreashRequest = httpMock.expectOne("http://192.168.4.1:8080/logs");
       expect(refreashRequest.request.method).toBe("GET");
       refreashRequest.flush(refreshList);
-
-
       
       fixture.detectChanges(); 
       
@@ -609,6 +607,61 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
       const newButton = newLogCompiled.querySelector("app-session-stop button") as HTMLButtonElement; 
       expect(newButton).not.toBeNull(); 
       expect(newButton?.textContent).toContain("Stop Logging"); 
+    });
+
+
+    it("Integration test Log restart session stopped error case",() => {
+
+      fixture.detectChanges(); 
+      
+      let log:Log = {
+        name:'flie.gps',
+        id:'xyz',
+        active:false
+      }; 
+      
+      const logs:Log[] = [log]; 
+      const request = httpMock.expectOne('http://192.168.4.1:8080/logs'); 
+      expect(request.request.method).toBe("GET"); 
+      request.flush(logs);
+
+      fixture.detectChanges(); 
+      
+      const compiled = fixture.nativeElement as HTMLElement;
+      const button = compiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(button).not.toBeNull();
+      expect(button?.textContent).toContain("Restart Session"); 
+      expect(button?.disabled).toBe(false); 
+      button?.click();  
+
+      fixture.detectChanges(); 
+      
+      const buttonRequest = httpMock.expectOne('http://192.168.4.1:8080/logs/sessions/xyz/restart'); 
+      expect(buttonRequest.request.method).toBe("POST");
+      buttonRequest.flush({message:"Internal Server Error"},{status:500,statusText:"Internal Server Error"});
+      fixture.detectChanges(); 
+
+      let refreshLog:Log = {
+        name:'file.gps',
+        id:'xyz',
+        active:false
+      };
+      
+      let refreshList:Log[] = [refreshLog]; 
+      const refreashRequest = httpMock.expectOne("http://192.168.4.1:8080/logs");
+      expect(refreashRequest.request.method).toBe("GET");
+      refreashRequest.flush(refreshList);
+  
+      
+      const newLogCompiled = fixture.nativeElement as HTMLElement; 
+      const newButton = newLogCompiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(newButton).not.toBeNull(); 
+      expect(newButton?.textContent).toContain("Restart Session");
+  
+      const errorElement = fixture.nativeElement as HTMLElement; 
+      const errorMessage = errorElement.querySelector("app-session-stop .error-info p"); 
+      expect(errorMessage).not.toBeNull(); 
+      expect(errorMessage?.textContent).toContain("Error Starting Log");
     });
 
   }); 

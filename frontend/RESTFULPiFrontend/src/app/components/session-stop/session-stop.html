@@ -6,16 +6,16 @@
             <p>Session Stopped!</p>
         </div>
     }
-    @else if (status?.success === false && errorMessage === ''){
+    @else if (status?.success === false && !errorMessage()){
     
         <div class="stop-status">
             <p>Session Already Stopped!</p>
         </div>
     
     }
-    @if (errorMessage !== '') {
+    @if (errorMessage()) {
         <div class="error-info">
-            <p>Error Stopping Log: {{errorMessage}}</p>
+            <p>Error Stopping Log: {{errorMessage()}}</p>
         </div>
     }
 
@@ -27,14 +27,14 @@
             <p>Session Restarted</p>
         </div>
     }
-    @else if (restartStatus?.success === false && errorMessage === '' ) {
+    @else if (restartStatus?.success === false && !errorMessage() ) {
         <div class="restart-status">
                 <p>Session Already Running</p>
         </div>
     }
-    @if (errorMessage !== '') {
+    @if (errorMessage()) {
         <div class="error-info">
-            <p>Error Starting Log: {{errorMessage}}</p>
+            <p>Error Starting Log: {{errorMessage()}}</p>
         </div>
     }
 
