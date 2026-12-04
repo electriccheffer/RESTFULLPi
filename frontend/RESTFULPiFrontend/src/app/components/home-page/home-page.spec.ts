@@ -521,4 +521,51 @@ describe("Integration test Session Restart and Homepage component",() => {
     expect(stopButton?.textContent).toContain("Stop Logging"); 
   }); 
 
+  it("Session Restart error case",() => {
+    fixture.detectChanges(); 
+    const log:Log = {
+      name: "file.gpx",
+      id: "xyz",
+      active:false
+    }; 
+
+    const logs:Log[] = [log]; 
+    const request = httpMock.expectOne("http://192.168.4.1:8080/logs");
+    expect(request.request.method).toBe("GET"); 
+    request.flush(logs); 
+    
+    fixture.detectChanges(); 
+
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector('app-session-stop button') as HTMLButtonElement;
+    expect(button).not.toBeNull(); 
+    expect(button?.textContent).toContain("Restart Session");
+    button?.click(); 
+    
+    fixture.detectChanges(); 
+
+    const refreshRequest = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz/restart"); 
+    expect(refreshRequest.request.method).toBe("POST"); 
+    refreshRequest.flush({message:"Internal Server Error"},{status:500,statusText:"Internal Server Error"}); 
+
+    fixture.detectChanges(); 
+
+    const refreshLog:Log = {
+      name: "file.gpx",
+      id: "xyz",
+      active:false
+    };
+
+    const refreshLogList:Log[] = [refreshLog];  
+    const logRefresh = httpMock.expectOne("http://192.168.4.1:8080/logs"); 
+    expect(logRefresh.request.method).toBe("GET");
+    logRefresh.flush(refreshLogList);
+
+    fixture.detectChanges(); 
+
+    const stopButton = compiled.querySelector('app-session-stop .error-info') as HTMLElement; 
+    expect(stopButton).not.toBeNull();
+    expect(stopButton?.textContent).toContain("Error Starting Log"); 
+  }); 
+
 }); 
