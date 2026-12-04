@@ -14,7 +14,8 @@ import { SessionStop } from '../session-stop/session-stop';
 import { By } from '@angular/platform-browser';
 import { provideMockSessionRestartService } from '../session-stop/session-stop.spec';
 import { RefreshLogsService } from '../../services/refresh.service';
-import { StopStatus } from '../../generated/models/stop-status';
+import { RestartStatus, StopStatus } from '../../generated/models/stop-status';
+import { RestartService, SessionRestartService } from '../../services/session-restart.service';
 @Injectable({
 
   providedIn:'root',
@@ -470,6 +471,8 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
 
     }); 
 
+    
+
   }); 
 
   describe("Logs component RefreshLogsService Integration Test", () => {
@@ -530,3 +533,82 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
 
   }); 
 
+
+  describe("Integration Test Restart session and logs component",() => {
+  
+    let component:Logs; 
+    let fixture:ComponentFixture<Logs>; 
+    let httpMock:HttpTestingController; 
+
+    beforeAll(() => {
+      TestBed.configureTestingModule({
+        providers:[
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          {provide:RestartService,useClass:SessionRestartService}
+        ]
+      }).compileComponents(); 
+
+      fixture = TestBed.createComponent(Logs); 
+      component = fixture.componentInstance; 
+      httpMock = TestBed.inject(HttpTestingController); 
+    }); 
+
+
+    afterEach(() => {
+      httpMock.verify(); 
+    }); 
+
+    it("Integration test Log restart session stopped",() => {
+      
+      fixture.detectChanges(); 
+
+      let log:Log = {
+        name:'flie.gps',
+        id:'xyz',
+        active:false
+      }; 
+      
+      const logs:Log[] = [log]; 
+      const request = httpMock.expectOne('http://192.168.4.1:8080/logs'); 
+      expect(request.request.method).toBe("GET"); 
+      request.flush(logs);
+
+      fixture.detectChanges(); 
+      
+      const compiled = fixture.nativeElement as HTMLElement;
+      const button = compiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(button).not.toBeNull();
+      expect(button?.textContent).toContain("Restart Session"); 
+      expect(button?.disabled).toBe(false); 
+      button?.click();  
+
+      fixture.detectChanges(); 
+      
+      const restartStatus:RestartStatus = {success:true}; 
+      const buttonRequest = httpMock.expectOne('http://192.168.4.1:8080/logs/sessions/xyz/restart'); 
+      expect(buttonRequest.request.method).toBe("POST");
+      buttonRequest.flush(restartStatus);
+      
+      let refreshLog:Log = {
+        name:'file.gps',
+        id:'xyz',
+        active:true
+      };
+
+      let refreshList:Log[] = [refreshLog]; 
+      const refreashRequest = httpMock.expectOne("http://192.168.4.1:8080/logs");
+      expect(refreashRequest.request.method).toBe("GET");
+      refreashRequest.flush(refreshList);
+
+
+      
+      fixture.detectChanges(); 
+      
+      const newLogCompiled = fixture.nativeElement as HTMLElement; 
+      const newButton = newLogCompiled.querySelector("app-session-stop button") as HTMLButtonElement; 
+      expect(newButton).not.toBeNull(); 
+      expect(newButton?.textContent).toContain("Stop Logging"); 
+    });
+
+  }); 

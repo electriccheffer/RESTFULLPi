@@ -9,6 +9,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import {RestartService, SessionRestartService} from '../../services/session-restart.service';
 import { SessionStartService } from '../../services/session-start.service';
+import { Logs } from '../logs/logs';
 
 @Injectable({
   providedIn:"root"
@@ -388,13 +389,13 @@ describe("SessionRestart service integration test", () => {
   let component:SessionStop; 
   let fixture:ComponentFixture<SessionStop>;
   let httpMock:HttpTestingController; 
-
   beforeEach( async () => {
 
    await TestBed.configureTestingModule({
       imports:[SessionStop], 
       providers:[
         SessionStopService,
+        Logs,
         {provide:RestartService, useClass:SessionRestartService}, 
         provideHttpClient(),
         provideHttpClientTesting()
@@ -451,13 +452,13 @@ describe("SessionRestart service integration test", () => {
     const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz/stop"); 
     expect(request.request.method).toBe("POST"); 
     request.flush('Internal Server Error',{status:500,statusText:"Server Error"});
-    
+ 
     fixture.detectChanges(); 
     const htmlStatus = compiled.querySelector('.restart-status p');
     expect(htmlStatus)?.toBeNull();
     const errorMessage = compiled.querySelector('.error-info p'); 
     expect(errorMessage?.textContent)?.toContain("Server Error");
 
-  }); 
-
+  });
+  
 }); 

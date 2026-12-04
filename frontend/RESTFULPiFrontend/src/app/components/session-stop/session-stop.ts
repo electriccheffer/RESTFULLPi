@@ -40,13 +40,14 @@ export class SessionStop {
   }
 
   startSession():void{
-
     this.restartService.restartSession(this.log.id!).subscribe({
         next:(data) => {
-            this.restartStatus = data; 
+            this.restartStatus = data;
+            this.logRefreshService.triggerRefresh(); 
         },
         error:(err)=>{
           this.errorMessage = err.statusText; 
+          this.logRefreshService.triggerRefresh(); 
         }
     });
 
