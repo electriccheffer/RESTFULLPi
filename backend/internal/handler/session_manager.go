@@ -17,6 +17,7 @@ type SessionManagerService interface{
 
 	StartSession(id string,filePath string) (*models.Session,error)
 	StopSession(id string)error
+	RestartSession(id string)error
 	GetSessions() map[string]*models.Session
 	
 } 
@@ -104,6 +105,11 @@ func (sm *SessionManager) StopSession(id string)error{
 	session.Active = false
 	sm.mu.Unlock() 
 	session.Cancel()	
+	return nil
+}
+
+func (sm *SessionManager) RestartSession(id string)error{
+
 	return nil
 }
 

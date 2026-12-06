@@ -289,3 +289,33 @@ func (ssh *SessionStartHandler) ServeHTTP(response http.ResponseWriter,request *
 	return
 }
 
+type SessionRestartHandler struct{
+	manager SessionManagerService
+}
+
+func NewSessionRestartHandler(manager SessionManagerService)*SessionRestartHandler{
+	srh := &SessionRestartHandler{manager:manager}
+	return srh
+}
+
+func (srh *SessionRestartHandler) ServeHTTP(response http.ResponseWriter,request *http.Request){
+	
+	sessionId := request.PathValue("id")
+	err := srh.manager.RestartSession(sessionId) 
+	if err != nil{
+		//handle error
+	}
+	
+	response.Header().Set("Content-Type","application/json")
+	response.Header().Set("X-Content-Type-Options","nosniff")
+	restartStatus := &models.RestartStatus{Success:true}
+	jsonRestartStatus, err := json.Marshal(restartStatus)
+	if err != nil{
+		//handle error 
+	}
+	
+	response.WriteHeader(http.StatusAccepted)
+	response.Write(jsonRestartStatus)
+	return	
+}
+

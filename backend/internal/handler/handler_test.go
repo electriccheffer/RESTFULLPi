@@ -183,6 +183,8 @@ func (sss *SessionStartSuccess) GetSessions()map[string]*models.Session{
 	return sss.sessions	
 }
 
+func (sss *SessionStartSuccess) RestartSession(id string)error{return nil}
+
 func (sss *SessionStartSuccess) StartSession(id string, filePath string) (*models.Session,error){
 	
 	session := &models.Session{FileName:filePath,Id:id}
@@ -258,6 +260,9 @@ func (ssnui *SessionStartNonUniqueId) StartSession(id string,
 	session := &models.Session{FileName:filePath,Id:id}
 	return session,nil
 }
+func (ssnui *SessionStartNonUniqueId) RestartSession(id string)error{
+	return nil
+}
 
 func (ssnui *SessionStartNonUniqueId) StopSession(id string)error{return nil}
 
@@ -306,6 +311,8 @@ func (ssnuip *SessionStartNonUniqueIdPasses) StartSession(id string,
 }
 
 func (ssnuip *SessionStartNonUniqueIdPasses) StopSession(id string)error{return nil}
+
+func (ssnuip *SessionStartNonUniqueIdPasses) RestartSession(id string)error{return nil}
 
 func TestSessionStartNonUniqueIdSuccessReturn(t *testing.T){
 
@@ -383,6 +390,8 @@ func (ssnufn *SessionStartNonUniqueFileName) StartSession(id string,
 
 func (ssnufn *SessionStartNonUniqueFileName) StopSession(id string)error{return nil}
 
+func (ssnufn *SessionStartNonUniqueFileName) RestartSession(id string)error{return nil}
+
 func TestSessionStartNonUniqueFileNameSuccessReturn(t *testing.T){
 	
 	sessionManager := NewSessionStartNonUniqueFileName()
@@ -454,6 +463,8 @@ func (ssnufnf *SessionStartNonUniqueFileNameFail) StartSession(id string,
 	return session,nil
 }
 
+func (ssnufnf *SessionStartNonUniqueFileNameFail) RestartSession(id string)error{return nil}
+
 func (ssnufnf *SessionStartNonUniqueFileNameFail) StopSession(id string)error{return nil}
 
 func TestSessionStartNonUniqueFileNameErrorReturn(t *testing.T){
@@ -491,6 +502,8 @@ func (ssnwd *SessionStartNoWriteDirectory) StartSession(id string,
 		handler.NewSessionManagerError(2,
 					"SessionManagerError:write directory eos not exist")
 }
+
+func (ssnwd *SessionStartNoWriteDirectory) RestartSession(id string)error{return nil}
 
 func (ssnwd *SessionStartNoWriteDirectory) StopSession(id string)error{return nil}
 
@@ -531,6 +544,8 @@ func (ssnp *SessionStartNoPermissions) StartSession(id string,
 	return nil,handler.NewSessionManagerError(13,"SessionManagerError:no permissions")
 }
 
+func (ssnp *SessionStartNoPermissions) RestartSession(id string)error{return nil}
+
 func (ssnp *SessionStartNoPermissions) StopSession(id string)error{return nil}
 
 func TestSessionStartNoPermissions(t *testing.T){
@@ -560,6 +575,8 @@ func (smss *SessionManagerStopSuccess) StartSession(id string,
 func (smss *SessionManagerStopSuccess) StopSession(id string)error{return nil}
 
 func (smss *SessionManagerStopSuccess) GetSessions()map[string]*models.Session{return nil}
+
+func (smss *SessionManagerStopSuccess) RestartSession(id string)error{return nil}
 
 func NewSessionManagerStopSuccess()*SessionManagerStopSuccess{
 	ssms := &SessionManagerStopSuccess{}
@@ -610,6 +627,8 @@ func (smsnit *SessionManagerStopNotInTable) StopSession(id string)error{
 
 func (smsnit *SessionManagerStopNotInTable) GetSessions()map[string]*models.Session{return nil}
 
+func (smsnit *SessionManagerStopNotInTable) RestartSession(id string)error{return nil}
+
 func NewSessionManagerStopNotInTable()*SessionManagerStopNotInTable{
 	smsnit := &SessionManagerStopNotInTable{}
 	return smsnit	
@@ -659,6 +678,8 @@ func (smsts *SessionManagerStopSessionStopped) StopSession(id string)error{
 	return handler.NewSessionManagerError(4009,"session already stopped")		
 }
 
+func (smsts *SessionManagerStopSessionStopped) RestartSession(id string)error{return nil}
+
 func (smsts *SessionManagerStopSessionStopped) GetSessions()map[string]*models.Session{return nil}
 
 func NewSessionManagerStopSessionStopped()*SessionManagerStopSessionStopped{
@@ -696,3 +717,60 @@ func TestSessionStopErrorSessionAlreadyStopped(t *testing.T){
 		t.Error("expected false, got true")
 	}	
 }
+
+
+type SessionManagerRestartSuccess struct{
+	sessions map[string]*models.Session	
+}
+
+func NewSessionManagerRestartSuccess()*SessionManagerRestartSuccess{
+	sss := &SessionManagerRestartSuccess{}
+	return sss
+}
+
+func (smrs *SessionManagerRestartSuccess) StartSession(id string,filePath string)(*models.Session,
+										  error){
+	return nil,nil
+}
+
+func (smrs *SessionManagerRestartSuccess) StopSession(id string)error{
+	return nil
+}
+
+func (smrs *SessionManagerRestartSuccess) GetSessions() map[string]*models.Session{
+	return nil
+}
+
+func (smrs *SessionManagerRestartSuccess) RestartSession(id string)error{
+	return nil
+}
+
+func TestSessionRestartHandlerSuccess(t *testing.T){
+
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/xyz/restart",nil)
+	request.SetPathValue("id","xyz")
+	manager := NewSessionManagerRestartSuccess()	
+	handler := handler.NewSessionRestartHandler(manager)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil{
+		t.Errorf("unexpected error reading body: %s",err.Error())
+	}
+	
+	if response.Code != http.StatusAccepted{
+		t.Errorf("incorrect response code expected: %d got:%d",
+			http.StatusAccepted,
+			response.Code)
+	}
+	
+	var restartStatus models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil {
+		t.Errorf("unexpected error in unmarshaling:%s",err.Error())
+	}
+	
+	
+}	

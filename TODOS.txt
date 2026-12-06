@@ -1,7 +1,4 @@
 + Frontend development for POST /logs/sessions/{id}/start (11/30 - 12/4)
-	- LogRefreshService and Integration tests for component services
-		= SessionRestart
-	- Homepage integration test
 	- Review Test Coverage
 + Backend developement for POST /logs/sessions/{id}/start (12/7 - 12/11 )
 	- Handler Development 
