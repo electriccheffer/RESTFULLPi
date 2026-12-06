@@ -772,5 +772,65 @@ func TestSessionRestartHandlerSuccess(t *testing.T){
 		t.Errorf("unexpected error in unmarshaling:%s",err.Error())
 	}
 	
+	if !restartStatus.Success{
+		t.Error("expected true, got false")
+	}
 	
-}	
+}
+
+type SessionManagerRestartFailNotInMap struct{
+	sessions map[string]*models.Session
+}
+
+func NewSessionManagerRestartFailNotInMap()*SessionManagerRestartFailNotInMap{
+	smrfnim := &SessionManagerRestartFailNotInMap{}
+	return smrfnim
+}
+
+func (smrfnim *SessionManagerRestartFailNotInMap) StartSession(id string,
+						              filePath string)(*models.Session,
+										error){
+	return nil,nil
+}
+
+func (smrfnim SessionManagerRestartFailNotInMap) RestartSession(id string)error{
+	return handler.NewSessionManagerError(4001,"session not in map")	
+}
+
+func (smrfnim *SessionManagerRestartFailNotInMap) StopSession(id string)error{
+	return nil
+}
+
+func (smrfnim *SessionManagerRestartFailNotInMap) GetSessions()map[string]*models.Session{
+	return nil	
+}
+
+func TestSessionRestartHandlerNotInMap(t *testing.T){
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/xyz/restart",nil)
+	request.SetPathValue("id","xyz")
+	manager := NewSessionManagerRestartFailNotInMap()	
+	handler := handler.NewSessionRestartHandler(manager)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil{
+		t.Errorf("unexpected error reading body: %s",err.Error())
+	}
+	
+	if response.Code != http.StatusNotFound{
+		t.Errorf("incorrect response code expected: %d got:%d",
+			http.StatusNotFound,
+			response.Code)
+	}
+	
+	var restartStatus models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil {
+		t.Errorf("unexpected error in unmarshaling:%s",err.Error())
+	}
+	if restartStatus.Success{
+		t.Error("expected false, got true")
+	}
+}
