@@ -834,3 +834,61 @@ func TestSessionRestartHandlerNotInMap(t *testing.T){
 		t.Error("expected false, got true")
 	}
 }
+
+type SessionManagerRestartFailAlreadyRunning struct{
+	sessions map[string]*models.RestartStatus	
+}
+
+
+func NewSessionManagerRestartFailAlreadyRunning()*SessionManagerRestartFailAlreadyRunning{
+	smrfar := &SessionManagerRestartFailAlreadyRunning{}
+	return smrfar
+}
+
+func (smrfar *SessionManagerRestartFailAlreadyRunning) StartSession(id string,
+								 filePath string)(*models.Session,
+										error){
+	return nil,nil
+}
+
+func (smrfar *SessionManagerRestartFailAlreadyRunning) StopSession(id string)error{
+	return nil 	
+}
+
+func (smrfar *SessionManagerRestartFailAlreadyRunning) RestartSession(id string)error{
+	return handler.NewSessionManagerError(4009,"session is already running")	
+}
+
+func (smrfar *SessionManagerRestartFailAlreadyRunning) GetSessions()map[string]*models.Session{
+	return nil
+}
+
+func TestSessionRestartHandlerSessionAlreadyRunning(t *testing.T){
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/xyz/restart",nil)
+	request.SetPathValue("id","xyz")
+	manager := NewSessionManagerRestartFailAlreadyRunning()
+	handler := handler.NewSessionRestartHandler(manager)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got,err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Errorf("unexpected error reading body: %s",err.Error())
+	} 
+	
+	if response.Code != http.StatusConflict {
+		t.Errorf("incorrect response code expected:%d got:%d",http.StatusConflict,
+								      response.Code)
+	}	
+	
+	var restartStatus models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil {
+		t.Errorf("unexpected error in unmarshaling:%s",err.Error())
+	}
+	
+	if !restartStatus.Success{
+		t.Error("expected true and go false")
+	}
+}	
