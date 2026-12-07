@@ -280,7 +280,7 @@ func TestSesionStartHandlerIntegrationRedundantFileFailure(t *testing.T){
 	badWritePathTwo := filepath.Join(writeDirectory,badFileNameTwo)
 	badWritePathThree := filepath.Join(writeDirectory,badFileNameThree)
 	badWritePathFour := filepath.Join(writeDirectory,badFileNameFour)
-	
+
 	_,err := fileOpener.Create(badWritePathOne)
 	if err != nil {
 		t.Errorf("unexpected error creating write path: %s",err.Error())
@@ -328,7 +328,6 @@ func TestSesionStartHandlerIntegrationRedundantFileFailure(t *testing.T){
 	
 	request := httptest.NewRequest(http.MethodPost,"/logs/sessions",nil)
 	response := httptest.NewRecorder()
-			
 	handler.ServeHTTP(response,request)
 	
 	if response.Code != http.StatusConflict {
@@ -336,7 +335,6 @@ func TestSesionStartHandlerIntegrationRedundantFileFailure(t *testing.T){
 							http.StatusConflict,
 							response.Code)
 	}	
-	
 }
 
 func TestSessionStartHandlerIntegrationNoReadPath(t *testing.T){

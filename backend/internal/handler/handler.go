@@ -212,9 +212,7 @@ func (ssh *SessionStartHandler) ServeHTTP(response http.ResponseWriter,request *
 			return
 		}
 		if sessionManagerError.Code == 17{
-
 			for attempt := 1 ; attempt < retries && err !=nil; attempt++{
-			
 				now = now.Add(1 * time.Second)
 				filePath = now.Format("01_02_06_15_04_05.gpx")
 				session, err = ssh.manager.StartSession(id,filePath)	

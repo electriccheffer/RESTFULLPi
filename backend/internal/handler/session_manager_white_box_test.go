@@ -61,6 +61,11 @@ func TestReadNMEASuccess(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -92,6 +97,8 @@ func TestReadNMEASuccess(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))		
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
@@ -130,6 +137,9 @@ func TestMultipleLinesSuccess(t *testing.T){
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
 	sessionManager := NewSessionManager(dir,dir,opener)
 	
 	errorChannel := make(chan error,1)
@@ -165,6 +175,8 @@ func TestMultipleLinesSuccess(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
@@ -205,6 +217,10 @@ func TestErrorCaseReadNMEABadSerialPort(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -240,6 +256,8 @@ func TestErrorCaseReadNMEABadSerialPort(t *testing.T){
 			
 				t.Errorf("Expected: EOF error Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
@@ -361,6 +379,11 @@ func TestBadNMEASentencesBadDateParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -400,6 +423,8 @@ func TestBadNMEASentencesBadDateParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
@@ -440,6 +465,11 @@ func TestBadNMEASentencesInvalidParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -479,13 +509,17 @@ func TestBadNMEASentencesInvalidParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
+			
 			decoder := xml.NewDecoder(fileContents)	
 			err = decoder.Decode(&gpxFile)
 			if err != nil{
@@ -518,6 +552,11 @@ func TestBadNMEASentencesBadCheckSumParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -557,6 +596,8 @@ func TestBadNMEASentencesBadCheckSumParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
@@ -596,6 +637,11 @@ func TestBadNMEASentencesBadLatitudeParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -635,11 +681,14 @@ func TestBadNMEASentencesBadLatitudeParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
 			decoder := xml.NewDecoder(fileContents)	
@@ -674,6 +723,11 @@ func TestBadNMEASentencesBadLongitudeParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -713,11 +767,14 @@ func TestBadNMEASentencesBadLongitudeParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
 			decoder := xml.NewDecoder(fileContents)	
@@ -752,6 +809,11 @@ func TestBadNMEASentencesBadFieldParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -791,11 +853,14 @@ func TestBadNMEASentencesBadFieldParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
 			decoder := xml.NewDecoder(fileContents)	
@@ -830,6 +895,11 @@ func TestBadNMEASentencesHemisphereLatitudeParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -869,11 +939,14 @@ func TestBadNMEASentencesHemisphereLatitudeParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
 			decoder := xml.NewDecoder(fileContents)	
@@ -908,6 +981,11 @@ func TestBadNMEASentencesHemisphereLongitudeParserIntegration(t *testing.T){
 	dir := t.TempDir()
 	writePath := filepath.Join(dir,"WriteFile.gpx")
 	writeFile, err := opener.Create(writePath)
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+	writeFile.Write([]byte(header))
+	
+
 	if err != nil {
 		t.Errorf("unexpected error: %s",err.Error())
 	}
@@ -947,11 +1025,14 @@ func TestBadNMEASentencesHemisphereLongitudeParserIntegration(t *testing.T){
 			
 				t.Errorf("Expected: Context.Canceled Got:%v ",err)
 			}
+			footer := `</trkseg></trk></gpx>`
+			writeFile.Write([]byte(footer))
 			_ = writeFile.Close()
 			fileContents, err := os.Open(writePath)
 			if err != nil {
 				t.Errorf("unexpected error: %s",err.Error())
 			}
+			
 			defer fileContents.Close()
 			var gpxFile models.GPSFile
 			decoder := xml.NewDecoder(fileContents)	

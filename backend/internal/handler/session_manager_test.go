@@ -536,3 +536,5 @@ func TestSessionManagerStopSessionSessionAlreadyStopped(t *testing.T){
 		t.Errorf("incorrect error thrown expected: %d got: %d",4009 ,sessionError.Code)
 	}	
 }
+
+

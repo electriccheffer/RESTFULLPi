@@ -68,8 +68,9 @@ func (sm *SessionManager) StartSession(id string, filePath string)(*models.Sessi
 		}
 
 	}
+	
 	joinedWriteFilePath := filepath.Join(sm.upperWritePath,filePath)
-	writer, err := sm.opener.Create(joinedWriteFilePath)
+	destination, err := sm.opener.Create(joinedWriteFilePath)
 	if err != nil{
 		if errors.Is(err,os.ErrPermission){
 			return nil, NewSessionManagerError(int(syscall.EACCES),
@@ -80,16 +81,22 @@ func (sm *SessionManager) StartSession(id string, filePath string)(*models.Sessi
 				    "Directory does not exist: " + joinedWriteFilePath)
 		}
 		if errors.Is(err,os.ErrExist){
-
 			return nil, NewSessionManagerError(int(syscall.EEXIST),
 				    "Write file already exists")
 		}
 	}
+	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
+		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
+
+	bufferWriter := bufio.NewWriterSize(destination,64*1024)
+	_,err = bufferWriter.WriteString(header)
+
+
 	context,cancel := context.WithCancel(context.Background())
 	session := &models.Session{FileName:filePath,Id:id,Active:true,
 				   Context:context,Cancel:cancel}
 	sm.sessions[id] = session
-	go sm.readNMEA(context,reader,writer)	
+	go sm.readNMEA(context,reader,destination)	
 	return session,nil	
 }
 
@@ -109,7 +116,7 @@ func (sm *SessionManager) StopSession(id string)error{
 }
 
 func (sm *SessionManager) RestartSession(id string)error{
-
+	
 	return nil
 }
 
@@ -121,29 +128,15 @@ func (sm *SessionManager) readNMEA(ctx context.Context,
 	writer := bufio.NewWriterSize(destination,64*1024)
 	defer writer.Flush()
 
-	header := `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"
-		   creator="RESTFULPi" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>`
-	footer := `</trkseg></trk></gpx>`
-
-	_,err := writer.WriteString(header)
-	if err != nil {
-		return err
-	} 
-
 	parser := file_operations.NewGPSParser()
 	encoder := xml.NewEncoder(writer)
 	for {
 		select {
 			case <- ctx.Done():
-				_,err = writer.WriteString(footer)
-				if err != nil {
-					return err	
-				}
 				return ctx.Err()
 			default:
 				line, err := reader.ReadString('\n')
 				if err != nil{
-					_,_ = writer.WriteString(footer)	
 					return err
 				}
 				line = strings.TrimRight(line,"\r\n")
