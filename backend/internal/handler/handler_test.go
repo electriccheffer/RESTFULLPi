@@ -892,3 +892,64 @@ func TestSessionRestartHandlerSessionAlreadyRunning(t *testing.T){
 		t.Error("expected true and go false")
 	}
 }	
+
+type SessionManagerRestartFailInternalServerError struct{
+	sessions map[string]*models.RestartStatus	
+}
+
+
+func
+NewSessionManagerRestartFailInternalServerError()*SessionManagerRestartFailInternalServerError{
+	smrfar := &SessionManagerRestartFailInternalServerError{}
+	return smrfar
+}
+
+func 
+(smrfar *SessionManagerRestartFailInternalServerError)StartSession(id string,
+							filePath string)(*models.Session,error){
+	return nil,nil
+}
+
+func (smrfar *SessionManagerRestartFailInternalServerError) StopSession(id string)error{
+	return nil 	
+}
+
+func (smrfar *SessionManagerRestartFailInternalServerError) RestartSession(id string)error{
+	return handler.NewSessionManagerError(5000,"error starting session")	
+}
+
+func 
+(smrfar *SessionManagerRestartFailInternalServerError) GetSessions()map[string]*models.Session{
+	return nil
+}
+
+
+func TestSessionRestartHandlerSessionInternalServerError(t *testing.T){
+
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/xyz/restart",nil)
+	request.SetPathValue("id","xyz")
+	manager := NewSessionManagerRestartFailInternalServerError()
+	handler := handler.NewSessionRestartHandler(manager)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil {
+
+		t.Errorf("unexpected error reading body: %s",err.Error())
+	}
+	if response.Code != http.StatusInternalServerError{
+		t.Errorf("incorrect response code expected:%d got:%d",
+					http.StatusInternalServerError,response.Code)
+	}
+
+	var restartStatus models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil {
+		t.Errorf("error unmarshalling response:%s",err.Error())
+	}
+	
+	if restartStatus.Success{
+		t.Error("expected false, got true")
+	}
+}
