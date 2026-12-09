@@ -126,7 +126,7 @@ func (sm *SessionManager) RestartSession(id string)error{
 		
 	source, err := sm.opener.Open(sm.deviceReadPath)
 	if err != nil{
-		//return error 	
+		return NewSessionManagerError(4004,"device file does not exist")		
 	}	
 	
 	destinationPath := filepath.Join(sm.upperWritePath,session.FileName)

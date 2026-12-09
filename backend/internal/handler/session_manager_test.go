@@ -621,3 +621,43 @@ func TestSessionManagerRestartErrorNotInMap(t *testing.T){
 		t.Error("error was not of the correct type")
 	}
 }
+
+func TestSessionManagerRestartReadFileErrorNoExist(t *testing.T){
+	
+	writeDir := t.TempDir() 
+	writePath := filepath.Join(writeDir,"file.gpx")
+	writeFlags := os.O_CREATE | os.O_WRONLY
+	writeMode := os.FileMode(0)
+	_,err := os.OpenFile(writePath,writeFlags,writeMode)
+	if err != nil{
+		t.Errorf("error creating write file: %s",err.Error())
+	} 
+		
+	opener := file_operations.NewFileOpener()
+	session := &models.Session{FileName:"file.gpx",
+		     Id:"xyz",
+		     Active: false,
+		   }	
+	sessionManager := handler.NewSessionManager(writeDir,"noexist",opener)
+	sessionMap := sessionManager.GetSessions()
+	sessionMap[session.Id] = session
+		
+	err = sessionManager.RestartSession(session.Id)
+	if err == nil{
+		t.Error("no error thrown")
+	}
+	var sessionError *handler.SessionManagerError
+	if errors.As(err,&sessionError){
+		if sessionError.Code != 4004{
+			t.Errorf("incorrect error exptected:%d got:%d", 4004, sessionError.Code)
+		}
+		if sessionError.Error() != "SessionManagerError 4004: device file does not exist"{
+			t.Errorf("incorrect error message expected:%s got:%s", 
+					"SessionManagerError 4004: device file does not exist",
+							  sessionError.Error())
+		}
+	}else{
+		t.Error("error is of incorrect type")
+	}	
+	
+}
