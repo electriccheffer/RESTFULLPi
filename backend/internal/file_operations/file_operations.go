@@ -44,7 +44,7 @@ func (fo *FileOpener) Open(path string)(FileHandle,error){
 
 func (fo *FileOpener) Create(path string)(FileHandle,error){
 	
-	flags := os.O_CREATE | os.O_EXCL | os.O_WRONLY
+	flags := os.O_CREATE | os.O_EXCL | os.O_WRONLY | os.O_APPEND
 	mode := os.FileMode(0666)
 	file,err := os.OpenFile(path,flags,mode)
 	if err != nil{	

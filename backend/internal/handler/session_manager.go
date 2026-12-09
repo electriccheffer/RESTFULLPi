@@ -20,7 +20,7 @@ type SessionManagerService interface{
 	RestartSession(id string)error
 	GetSessions() map[string]*models.Session
 	
-} 
+	} 
 
 type SessionManager struct{
 	mu sync.Mutex
@@ -116,6 +116,35 @@ func (sm *SessionManager) StopSession(id string)error{
 }
 
 func (sm *SessionManager) RestartSession(id string)error{
+	
+	sm.mu.Lock()
+	session,exists := sm.sessions[id]
+	if !exists {
+		//return error
+	}
+		
+	source, err := sm.opener.Open(sm.deviceReadPath)
+	if err != nil{
+		//return error 	
+	}	
+	
+	destinationPath := filepath.Join(sm.upperWritePath,session.FileName)
+	destination, err := os.OpenFile(destinationPath,os.O_WRONLY|os.O_APPEND,0666)
+	if err != nil{
+		
+	}	
+	
+	context,cancel := context.WithCancel(context.Background())
+	
+	session.Context = context
+	session.Cancel = cancel 
+	session.Active = true
+	
+	sm.sessions[session.Id] = session
+			
+	go sm.readNMEA(context,source,destination)
+	
+	sm.mu.Unlock()	
 	
 	return nil
 }
