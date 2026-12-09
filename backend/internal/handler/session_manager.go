@@ -118,9 +118,10 @@ func (sm *SessionManager) StopSession(id string)error{
 func (sm *SessionManager) RestartSession(id string)error{
 	
 	sm.mu.Lock()
+	defer sm.mu.Unlock()
 	session,exists := sm.sessions[id]
 	if !exists {
-		//return error
+		return NewSessionManagerError(4004,"session is not in the map")
 	}
 		
 	source, err := sm.opener.Open(sm.deviceReadPath)
@@ -143,8 +144,6 @@ func (sm *SessionManager) RestartSession(id string)error{
 	sm.sessions[session.Id] = session
 			
 	go sm.readNMEA(context,source,destination)
-	
-	sm.mu.Unlock()	
 	
 	return nil
 }

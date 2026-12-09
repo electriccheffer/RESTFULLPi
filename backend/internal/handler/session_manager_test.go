@@ -545,7 +545,7 @@ func TestSessionManagerRestartSuccess(t *testing.T){
 	readFlags := os.O_CREATE | os.O_RDONLY
 	readMode := os.FileMode(0666)
 	_,err := os.OpenFile(readPath,readFlags,readMode)
-	
+		
 	if err != nil {
 		t.Errorf("error creating read file: %s",err.Error())
 	}	
@@ -580,5 +580,44 @@ func TestSessionManagerRestartSuccess(t *testing.T){
 	}
 	if session.Cancel == nil {
 		t.Error("session cancel function is nil")	
+	}
+}
+
+func TestSessionManagerRestartErrorNotInMap(t *testing.T){
+
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	readFlags := os.O_CREATE | os.O_RDONLY
+	readMode := os.FileMode(0666)
+	_,err := os.OpenFile(readPath,readFlags,readMode)
+	
+	if err != nil {
+		t.Errorf("error creating read file: %s",err.Error())
+	}	
+
+	writeDir := t.TempDir() 
+	writePath := filepath.Join(writeDir,"file.gpx")
+	writeFlags := os.O_CREATE | os.O_WRONLY
+	writeMode := os.FileMode(0)
+	_,err = os.OpenFile(writePath,writeFlags,writeMode)
+	if err != nil{
+		t.Errorf("error creating write file: %s",err.Error())
+	} 
+		
+		
+	opener := file_operations.NewFileOpener()
+	sessionManager := handler.NewSessionManager(writeDir,readDir,opener)
+		
+	err = sessionManager.RestartSession("xyz")
+	if err == nil{
+		t.Error("error not returned")
+	}
+	var sessionError *handler.SessionManagerError
+	if errors.As(err,&sessionError){
+		if sessionError.Code != 4004{
+			t.Errorf("incorrect error expected:%d got:%d",4004,sessionError.Code)
+		}
+	}else{
+		t.Error("error was not of the correct type")
 	}
 }
