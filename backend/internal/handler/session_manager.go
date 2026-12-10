@@ -127,7 +127,7 @@ func (sm *SessionManager) RestartSession(id string)error{
 	if session.Active && session.Context != nil {
 		return NewSessionManagerError(4009,"session is already active")
 	}
-		
+	
 	source, err := sm.opener.Open(sm.deviceReadPath)
 	if err != nil{
 		

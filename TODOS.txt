@@ -1,9 +1,4 @@
 + Backend developement for POST /logs/sessions/{id}/start (12/7 - 12/11 )
-	- Session Manager Development
-		- Test no permissions case for read file 
-		- Test no exist case for write file 
-		- Refactor FileOpener for no permisisons write case
-		- Test no permissions case for write file
 	- Integration Test
 + Frontend developement for GET /logs/{id} (12/14 - 12/18)
 	- Componenet Developement 
