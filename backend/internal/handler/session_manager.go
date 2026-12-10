@@ -139,7 +139,10 @@ func (sm *SessionManager) RestartSession(id string)error{
 	destination, err := sm.opener.OpenWrite(destinationPath)
 	if err != nil{
 		if errors.Is(err,os.ErrNotExist){
-			return NewSessionManagerError(13,"write file does not exist")
+			return NewSessionManagerError(2,"write file does not exist")
+		}
+		if errors.Is(err,os.ErrPermission){
+			return NewSessionManagerError(13,"write file no permissions")
 		}	
 	}	
 	

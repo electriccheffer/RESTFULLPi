@@ -68,7 +68,7 @@ func (npo *NoPermissionsOpenerWrite) Open(path string)(file_operations.FileHandl
 
 func (npo *NoPermissionsOpenerWrite) OpenWrite(path string)(file_operations.FileHandle,error){
 
-	return nil, nil
+	return nil,os.ErrPermission 
 }
 
 
@@ -575,7 +575,7 @@ func TestSessionManagerRestartSuccess(t *testing.T){
 	writeDir := t.TempDir() 
 	writePath := filepath.Join(writeDir,"file.gpx")
 	writeFlags := os.O_CREATE | os.O_WRONLY
-	writeMode := os.FileMode(0)
+	writeMode := os.FileMode(0660)
 	_,err = os.OpenFile(writePath,writeFlags,writeMode)
 	if err != nil{
 		t.Errorf("error creating write file: %s",err.Error())
@@ -765,12 +765,53 @@ func TestSessionManagerSessionRestartFileNoExistError(t *testing.T){
 
 		var sessionManagerError *handler.SessionManagerError
 		if errors.As(err,&sessionManagerError){
-			if sessionManagerError.Code != 13 {
-				t.Errorf("incorrect error code expeceted:%d got:%d",13,
+			if sessionManagerError.Code != 2 {
+				t.Errorf("incorrect error code expeceted:%d got:%d",2,
 								sessionManagerError.Code)
 			}		
 		}else{
 			t.Error("error of incorrect type")
+		}
+	}
+}
+
+func TestSessionManagerRestartNoPermissionsWriteFile(t *testing.T){
+	
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	writeDir := t.TempDir()
+	writeFile := filepath.Join(writeDir,"file.gpx")
+	opener := file_operations.NewFileOpener()
+	_,err := opener.Create(readPath)
+	if err != nil {
+		t.Errorf("unexpected error creating device file:%s",err.Error())
+	}
+	_,err = opener.Create(writeFile)
+	if err != nil {
+		t.Errorf("unexpected error creating write file:%s",err.Error())
+	}
+	
+	
+	noPermissionsWrite := NewNoPermissionsOpenerWrite()
+	sessionManager := handler.NewSessionManager(writeDir,readPath,noPermissionsWrite)
+	session := &models.Session{
+		FileName:"file.gpx",
+		Id:"xyz",
+		Active:false,	
+	}
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session 
+	err = sessionManager.RestartSession(session.Id)
+	if err == nil{
+		t.Error("expected error none returned")
+	}else{
+
+		var sessionManagerError *handler.SessionManagerError
+		if errors.As(err,&sessionManagerError){
+			if sessionManagerError.Code != 13 {
+				t.Errorf("incorrect error code expected:%d got:%d",13,
+								sessionManagerError.Code)
+			}
 		}
 	}
 }
