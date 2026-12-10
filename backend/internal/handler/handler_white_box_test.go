@@ -394,6 +394,11 @@ func (npo *NoPermissionsOpenerWrite) Open(path string)(file_operations.FileHandl
 	return os.Open(path)	
 }
 
+func (npo *NoPermissionsOpenerWrite) OpenWrite(path string)(file_operations.FileHandle,error){
+	
+	return nil, nil	
+}
+
 func (npo *NoPermissionsOpenerWrite) Create(path string)(file_operations.FileHandle,error){
 
 	return nil,os.ErrPermission	
@@ -410,6 +415,10 @@ func NewNoPermissionsOpenerRead()file_operations.Opener{
 func (npo *NoPermissionsOpenerRead) Open(path string)(file_operations.FileHandle,error){
 	
 	return nil,os.ErrPermission	
+}
+
+func (npo *NoPermissionsOpenerRead) OpenWrite(path string)(file_operations.FileHandle,error){
+	return nil,nil
 }
 
 func (npo *NoPermissionsOpenerRead) Create(path string)(file_operations.FileHandle,error){

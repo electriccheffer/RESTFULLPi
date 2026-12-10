@@ -18,6 +18,7 @@ type FileHandle interface {
 type Opener interface{
 	
 	Open(path string)(FileHandle,error)
+	OpenWrite(path string)(FileHandle,error)
 	Create(path string)(FileHandle,error)
 }
 
@@ -40,6 +41,14 @@ func (fo *FileOpener) Open(path string)(FileHandle,error){
 	}
 	return file,nil
 	
+}
+
+func (fo *FileOpener) OpenWrite(path string)(FileHandle,error){
+	
+	flags := os.O_WRONLY | os.O_APPEND
+	mode := os.FileMode(0666)
+	file,err := os .OpenFile(path,flags,mode)
+	return file,err
 }
 
 func (fo *FileOpener) Create(path string)(FileHandle,error){

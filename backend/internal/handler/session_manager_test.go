@@ -66,6 +66,12 @@ func (npo *NoPermissionsOpenerWrite) Open(path string)(file_operations.FileHandl
 	return os.Open(path)	
 }
 
+func (npo *NoPermissionsOpenerWrite) OpenWrite(path string)(file_operations.FileHandle,error){
+
+	return nil, nil
+}
+
+
 func (npo *NoPermissionsOpenerWrite) Create(path string)(file_operations.FileHandle,error){
 
 	return nil,os.ErrPermission	
@@ -125,6 +131,11 @@ func (npo *NoPermissionsOpenerRead) Open(path string)(file_operations.FileHandle
 	return nil,os.ErrPermission	
 }
 
+func (npo *NoPermissionsOpenerRead) OpenWrite(path string)(file_operations.FileHandle,error){
+
+	return nil,nil
+}
+
 func (npo *NoPermissionsOpenerRead) Create(path string)(file_operations.FileHandle,error){
 
 	return os.Create(path)	
@@ -182,6 +193,11 @@ func (neow *NoExistOpenerWrite) Open(path string)(file_operations.FileHandle,err
 	
 	return os.Open(path)
 	
+}
+
+func (neow *NoExistOpenerWrite) OpenWrite(path string)(file_operations.FileHandle,error){
+
+	return nil, nil
 }
 
 func (neow *NoExistOpenerWrite) Create(path string)(file_operations.FileHandle,error){
@@ -244,6 +260,12 @@ func (neow *NoExistOpenerRead) Open(path string)(file_operations.FileHandle,erro
 	
 	return nil,os.ErrNotExist
 	
+}
+
+
+func (neow *NoExistOpenerRead) OpenWrite(path string)(file_operations.FileHandle,error){
+	
+	return nil,nil	
 }
 
 func (neow *NoExistOpenerRead) Create(path string)(file_operations.FileHandle,error){
@@ -660,4 +682,8 @@ func TestSessionManagerRestartReadFileErrorNoExist(t *testing.T){
 		t.Error("error is of incorrect type")
 	}	
 	
+}
+
+func TestSessionManagerRestartReadFileErrorNoPermissions(t *testing.T){
+		
 }

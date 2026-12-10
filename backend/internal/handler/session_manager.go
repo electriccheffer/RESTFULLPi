@@ -130,9 +130,9 @@ func (sm *SessionManager) RestartSession(id string)error{
 	}	
 	
 	destinationPath := filepath.Join(sm.upperWritePath,session.FileName)
-	destination, err := os.OpenFile(destinationPath,os.O_WRONLY|os.O_APPEND,0666)
+	destination, err := sm.opener.OpenWrite(destinationPath)
 	if err != nil{
-		
+				
 	}	
 	
 	context,cancel := context.WithCancel(context.Background())
