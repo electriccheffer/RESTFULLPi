@@ -138,7 +138,9 @@ func (sm *SessionManager) RestartSession(id string)error{
 	destinationPath := filepath.Join(sm.upperWritePath,session.FileName)
 	destination, err := sm.opener.OpenWrite(destinationPath)
 	if err != nil{
-				
+		if errors.Is(err,os.ErrNotExist){
+			return NewSessionManagerError(13,"write file does not exist")
+		}	
 	}	
 	
 	context,cancel := context.WithCancel(context.Background())

@@ -197,7 +197,7 @@ func (neow *NoExistOpenerWrite) Open(path string)(file_operations.FileHandle,err
 
 func (neow *NoExistOpenerWrite) OpenWrite(path string)(file_operations.FileHandle,error){
 
-	return nil, nil
+	return nil,os.ErrNotExist
 }
 
 func (neow *NoExistOpenerWrite) Create(path string)(file_operations.FileHandle,error){
@@ -731,4 +731,46 @@ func TestSessionManagerRestartReadFileErrorNoPermissions(t *testing.T){
 		}
 	}
 	
+}
+
+
+
+func TestSessionManagerSessionRestartFileNoExistError(t *testing.T){
+
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	
+	writeDir := t.TempDir()
+	
+	opener := file_operations.NewFileOpener()
+	_,err := opener.Create(readPath)
+	if err != nil {
+		t.Errorf("unexpected error creating read file:%s",err.Error())
+	}
+	
+	session := &models.Session{
+		FileName:"file.gpx",
+		Id:"xyz",
+		Active:false,
+	}
+	noExistWriteOpener := NewNoExistOpenerWrite()
+	sessionManager := handler.NewSessionManager(writeDir,readPath,noExistWriteOpener)
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session
+		
+	err = sessionManager.RestartSession(session.Id)
+	if err == nil {
+		t.Error("no error thrown error expected")	
+	}else{
+
+		var sessionManagerError *handler.SessionManagerError
+		if errors.As(err,&sessionManagerError){
+			if sessionManagerError.Code != 13 {
+				t.Errorf("incorrect error code expeceted:%d got:%d",13,
+								sessionManagerError.Code)
+			}		
+		}else{
+			t.Error("error of incorrect type")
+		}
+	}
 }
