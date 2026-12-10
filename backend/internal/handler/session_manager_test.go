@@ -7,6 +7,7 @@ import "encoding/hex"
 import "os"
 import "errors"
 import "syscall"
+import "context"
 import "restfulpi/internal/handler"
 import "restfulpi/internal/file_operations"
 import "restfulpi/internal/models"
@@ -814,4 +815,52 @@ func TestSessionManagerRestartNoPermissionsWriteFile(t *testing.T){
 			}
 		}
 	}
+}
+
+func TestSessionManagerSessionAlreadyActive(t *testing.T){
+	
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	readFlags := os.O_CREATE | os.O_RDONLY
+	readMode := os.FileMode(0666)
+	_,err := os.OpenFile(readPath,readFlags,readMode)
+		
+	if err != nil {
+		t.Errorf("error creating read file: %s",err.Error())
+	}	
+
+	writeDir := t.TempDir() 
+	writePath := filepath.Join(writeDir,"file.gpx")
+	writeFlags := os.O_CREATE | os.O_WRONLY
+	writeMode := os.FileMode(0660)
+	_,err = os.OpenFile(writePath,writeFlags,writeMode)
+	if err != nil{
+		t.Errorf("error creating write file: %s",err.Error())
+	} 
+		
+	opener := file_operations.NewFileOpener()
+	context,cancel := context.WithCancel(context.Background())
+	session := &models.Session{FileName:"file.gpx",
+		     Id:"xyz",
+		     Active: true,
+		     Context:context,
+		     Cancel:cancel,
+		   }	
+	sessionManager := handler.NewSessionManager(writeDir,readDir,opener)
+	sessionMap := sessionManager.GetSessions()
+	sessionMap[session.Id] = session
+		
+	err = sessionManager.RestartSession(session.Id)
+	if err != nil {
+		var sessionManagerError *handler.SessionManagerError
+		if errors.As(err,&sessionManagerError){
+			if sessionManagerError.Code != 4009{
+				t.Errorf("incorrect error code expected:%d got:%d",4009,
+								sessionManagerError.Code)
+			}
+		}
+	}else{
+		t.Error("error not thrown error was expected")
+	}
+
 }
