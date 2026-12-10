@@ -684,6 +684,51 @@ func TestSessionManagerRestartReadFileErrorNoExist(t *testing.T){
 	
 }
 
+
+
 func TestSessionManagerRestartReadFileErrorNoPermissions(t *testing.T){
+	
+	readDir := t.TempDir()
+	writeDir := t.TempDir()
 		
+	readPath := filepath.Join(readDir,"device")
+	writePath := filepath.Join(writeDir,"file.gpx")
+	
+	opener := file_operations.NewFileOpener()
+	_,err := opener.Create(writePath)
+	if err != nil {
+		t.Errorf("unexpected error creating write file:%s",err.Error())
+	}
+
+	_,err = opener.Create(readPath)
+	if err != nil {
+		t.Errorf("unexpected error creating read file:%s",err.Error())
+	}			
+
+	noReadOpener := NewNoPermissionsOpenerRead()
+	sessionManager := handler.NewSessionManager(writePath,readDir,noReadOpener)
+	session := &models.Session{
+			FileName:"file.gpx",
+			Id:"xyz",
+			Active:false,			
+		}
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session
+	
+	err = sessionManager.RestartSession(session.Id)
+	if err == nil {
+
+		t.Error("expected error")
+	}else{
+
+		var sessionManagerError *handler.SessionManagerError
+		if errors.As(err,&sessionManagerError){
+			if sessionManagerError.Code != 13{
+				t.Errorf("incorrect error code expected:%d got:%d",
+								syscall.EACCES,
+								sessionManagerError.Code)
+			}	
+		}
+	}
+	
 }
