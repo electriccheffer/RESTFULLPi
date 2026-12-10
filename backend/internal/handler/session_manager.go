@@ -123,11 +123,6 @@ func (sm *SessionManager) RestartSession(id string)error{
 	if !exists {
 		return NewSessionManagerError(4004,"session is not in the map")
 	}
-	
-	if session.Active && session.Context != nil {
-		return NewSessionManagerError(4009,"session is already active")
-	}
-	
 	source, err := sm.opener.Open(sm.deviceReadPath)
 	if err != nil{
 		
@@ -149,6 +144,19 @@ func (sm *SessionManager) RestartSession(id string)error{
 			return NewSessionManagerError(13,"write file no permissions")
 		}	
 	}	
+	if session.Active && session.Context != nil {
+		return NewSessionManagerError(4009,"session is already active")
+	}
+	if session.Active && session.Context == nil {
+	
+		context,cancel := context.WithCancel(context.Background())
+		session.Context = context
+		session.Cancel = cancel 
+		go sm.readNMEA(context,source,destination)
+		return nil
+	}	
+	
+		
 	
 	context,cancel := context.WithCancel(context.Background())
 	
