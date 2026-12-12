@@ -1213,3 +1213,56 @@ func TestSessionRestartIntegrationTestNoWriteFile(t *testing.T){
 		t.Error("expected false, got true")
 	}
 }
+
+func TestSessionRestartIntegrationSessionActive(t *testing.T){
+
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	writeDir := t.TempDir()
+	writePath := filepath.Join(writeDir,"file.gpx")
+	
+	flags := os.O_CREATE
+	mode := os.FileMode(0666)
+	_,err := os.OpenFile(readPath,flags,mode)
+	if err != nil{
+		t.Errorf("unexpected error creating read file:%s",err.Error())
+	}
+	_,err = os.OpenFile(writePath,flags,mode)
+	if err != nil {
+		t.Errorf("unexpected error creating write file:%s",err.Error())
+	}
+	
+	session := &models.Session{
+			FileName:"file.gpx",
+			Id: "xyz",
+			Active:true,}
+	opener := file_operations.NewFileOpener()
+	sessionManager := handler.NewSessionManager(writeDir,readDir,opener)
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session
+	handler := handler.NewSessionRestartHandler(sessionManager)
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/zyx/restart",nil)
+	request.SetPathValue("id","xyz")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Errorf("unexpected error reading response:%s",err.Error())
+	}
+	if response.Code != http.StatusAccepted{
+		t.Errorf("incorrect response code expected:%d got:%d",http.StatusAccepted,
+								      response.Code)
+	}
+	
+	var restartStatus *models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil{
+		t.Errorf("unexpected error unmarshaling response:%s",err.Error())
+	} 
+	
+	if !restartStatus.Success{
+		t.Error("expected true, got false")
+	}
+}
