@@ -724,9 +724,9 @@ func TestSessionManagerRestartReadFileErrorNoPermissions(t *testing.T){
 
 		var sessionManagerError *handler.SessionManagerError
 		if errors.As(err,&sessionManagerError){
-			if sessionManagerError.Code != 13{
+			if sessionManagerError.Code != 4001{
 				t.Errorf("incorrect error code expected:%d got:%d",
-								syscall.EACCES,
+								4001,
 								sessionManagerError.Code)
 			}	
 		}
@@ -766,8 +766,8 @@ func TestSessionManagerSessionRestartFileNoExistError(t *testing.T){
 
 		var sessionManagerError *handler.SessionManagerError
 		if errors.As(err,&sessionManagerError){
-			if sessionManagerError.Code != 2 {
-				t.Errorf("incorrect error code expeceted:%d got:%d",2,
+			if sessionManagerError.Code != 4004 {
+				t.Errorf("incorrect error code expeceted:%d got:%d",4004,
 								sessionManagerError.Code)
 			}		
 		}else{
@@ -809,8 +809,8 @@ func TestSessionManagerRestartNoPermissionsWriteFile(t *testing.T){
 
 		var sessionManagerError *handler.SessionManagerError
 		if errors.As(err,&sessionManagerError){
-			if sessionManagerError.Code != 13 {
-				t.Errorf("incorrect error code expected:%d got:%d",13,
+			if sessionManagerError.Code != 4001 {
+				t.Errorf("incorrect error code expected:%d got:%d",4001,
 								sessionManagerError.Code)
 			}
 		}

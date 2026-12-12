@@ -317,6 +317,18 @@ func (srh *SessionRestartHandler) ServeHTTP(response http.ResponseWriter,request
 				response.Write(jsonRestartStatus)
 				return
 			}
+			if sessionError.Code == 4004 {
+				response.Header().Set("Content-Type","application/json")
+				response.Header().Set("X-Content-Type-Options","nosniff")
+				restartStatus := &models.RestartStatus{Success:false}
+				jsonRestartStatus,err := json.Marshal(restartStatus)
+				if err != nil{
+
+				}
+				response.WriteHeader(http.StatusNotFound)
+				response.Write(jsonRestartStatus)
+				return
+			}	
 			if sessionError.Code == 4009 {
 				response.Header().Set("Content-Type","application/json")
 				response.Header().Set("X-Content-Type-Options","nosniff")

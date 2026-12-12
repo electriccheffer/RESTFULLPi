@@ -953,3 +953,8 @@ func TestSessionRestartHandlerSessionInternalServerError(t *testing.T){
 		t.Error("expected false, got true")
 	}
 }
+
+func TestSessionRestartHandlerIntegrationSuccess(t *testing.T){
+	
+	
+}

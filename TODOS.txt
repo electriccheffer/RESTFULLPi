@@ -1,5 +1,12 @@
 + Backend developement for POST /logs/sessions/{id}/start (12/7 - 12/11 )
 	- Integration Test
+		* Make consistant error codes 
+		* Refactor tests to passing with new error codes
+		* Test success 
+		* Test not in map 
+		* Test device file errors 
+		* Test write file errors 
+		* Test context errors  
 + Frontend developement for GET /logs/{id} (12/14 - 12/18)
 	- Componenet Developement 
 	- Service Developement
