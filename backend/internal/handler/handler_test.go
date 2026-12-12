@@ -1325,3 +1325,155 @@ func TestSessionRestartIntegrationSessionActiveWithContext(t *testing.T){
 	}
 
 }
+
+type NoPermissionOpener struct{}
+
+func (npo *NoPermissionOpener) Open(path string)(file_operations.FileHandle,error){
+	return nil,os.ErrPermission	
+}
+
+func (npo *NoPermissionOpener) OpenWrite(path string)(file_operations.FileHandle,error){
+
+	return nil,nil
+}
+
+func (npo *NoPermissionOpener) Create(path string)(file_operations.FileHandle,error){
+
+	return nil,nil
+}
+
+func NewNoPermissionOpener()*NoPermissionOpener{
+	npo := &NoPermissionOpener{}
+	return npo
+}
+
+func TestSessionRestartIntegrationNoPermissionsReadFile(t *testing.T){
+
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	writeDir := t.TempDir()
+	writePath := filepath.Join(writeDir,"file.gpx")
+	
+	flags := os.O_CREATE
+	mode := os.FileMode(0666)
+	_,err := os.OpenFile(readPath,flags,mode)
+	if err != nil{
+		t.Errorf("unexpected error creating read file:%s",err.Error())
+	}
+	_,err = os.OpenFile(writePath,flags,mode)
+	if err != nil {
+		t.Errorf("unexpected error creating write file:%s",err.Error())
+	}
+	
+	session := &models.Session{
+			FileName:"file.gpx",
+			Id: "xyz",
+			Active:false,}
+	opener := NewNoPermissionOpener() 
+	sessionManager := handler.NewSessionManager(writeDir,readDir,opener)
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session
+	handler := handler.NewSessionRestartHandler(sessionManager)
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/zyx/restart",nil)
+	request.SetPathValue("id","xyz")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Errorf("unexpected error reading response:%s",err.Error())
+	}
+	if response.Code != http.StatusUnauthorized{
+		t.Errorf("incorrect response code expected:%d got:%d",http.StatusUnauthorized,
+								      response.Code)
+	}
+	
+	var restartStatus *models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil{
+		t.Errorf("unexpected error unmarshaling response:%s",err.Error())
+	} 
+	
+	if restartStatus.Success{
+		t.Error("expected false, got true")
+	}
+}
+ 
+type NoWritePermissionOpener struct{}
+
+func (nwpo *NoWritePermissionOpener) Open(path string)(file_operations.FileHandle,error){
+	
+	return os.Open(path)
+}
+
+func (nwpo *NoWritePermissionOpener) OpenWrite(path string)(file_operations.FileHandle,error){
+	return nil,os.ErrPermission
+}
+
+func (nwpo *NoWritePermissionOpener) Create(path string)(file_operations.FileHandle,error){
+
+	flags := os.O_WRONLY | os.O_APPEND
+	mode := os.FileMode(0666)
+	file,err := os .OpenFile(path,flags,mode)
+	return file,err
+}
+
+func NewNoWritePermissionOpener()*NoWritePermissionOpener{
+
+	nwpo := &NoWritePermissionOpener{}
+	return nwpo
+}
+
+func TestSessionRestartIntegrationNoPermissionsWrite(t *testing.T){
+	
+	readDir := t.TempDir()
+	readPath := filepath.Join(readDir,"device")
+	writeDir := t.TempDir()
+	writePath := filepath.Join(writeDir,"file.gpx")
+	
+	flags := os.O_CREATE
+	mode := os.FileMode(0666)
+	_,err := os.OpenFile(readPath,flags,mode)
+	if err != nil{
+		t.Errorf("unexpected error creating read file:%s",err.Error())
+	}
+	_,err = os.OpenFile(writePath,flags,mode)
+	if err != nil {
+		t.Errorf("unexpected error creating write file:%s",err.Error())
+	}
+	
+	session := &models.Session{
+			FileName:"file.gpx",
+			Id: "xyz",
+			Active:false,}
+	opener := NewNoWritePermissionOpener()
+	sessionManager := handler.NewSessionManager(writeDir,readDir,opener)
+	sessions := sessionManager.GetSessions()
+	sessions[session.Id] = session
+	handler := handler.NewSessionRestartHandler(sessionManager)
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/zyx/restart",nil)
+	request.SetPathValue("id","xyz")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Errorf("unexpected error reading response:%s",err.Error())
+	}
+	if response.Code != http.StatusUnauthorized{
+		t.Errorf("incorrect response code expected:%d got:%d",http.StatusUnauthorized,
+								      response.Code)
+	}
+	
+	var restartStatus *models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil{
+		t.Errorf("unexpected error unmarshaling response:%s",err.Error())
+	} 
+	
+	if restartStatus.Success{
+		t.Error("expected false, got true")
+	}
+}
