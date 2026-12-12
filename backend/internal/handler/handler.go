@@ -313,7 +313,7 @@ func (srh *SessionRestartHandler) ServeHTTP(response http.ResponseWriter,request
 				if err != nil{
 				
 				}
-				response.WriteHeader(http.StatusNotFound)
+				response.WriteHeader(http.StatusUnauthorized)
 				response.Write(jsonRestartStatus)
 				return
 			}

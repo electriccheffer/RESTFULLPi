@@ -794,7 +794,7 @@ func (smrfnim *SessionManagerRestartFailNotInMap) StartSession(id string,
 }
 
 func (smrfnim SessionManagerRestartFailNotInMap) RestartSession(id string)error{
-	return handler.NewSessionManagerError(4001,"session not in map")	
+	return handler.NewSessionManagerError(4004,"session not in map")	
 }
 
 func (smrfnim *SessionManagerRestartFailNotInMap) StopSession(id string)error{
@@ -954,7 +954,63 @@ func TestSessionRestartHandlerSessionInternalServerError(t *testing.T){
 	}
 }
 
-func TestSessionRestartHandlerIntegrationSuccess(t *testing.T){
-	
-	
+
+type SessionManagerRestartUnauthorizedError struct{
+	sessions map[string]*models.RestartStatus	
 }
+
+
+func
+NewSessionManagerRestartUnauthorized()*SessionManagerRestartUnauthorizedError{
+	smrfar := &SessionManagerRestartUnauthorizedError{}
+	return smrfar
+}
+
+func 
+(smrfar *SessionManagerRestartUnauthorizedError)StartSession(id string,
+							filePath string)(*models.Session,error){
+	return nil,nil
+}
+
+func (smrfar *SessionManagerRestartUnauthorizedError) StopSession(id string)error{
+	return nil 	
+}
+
+func (smrfar *SessionManagerRestartUnauthorizedError) RestartSession(id string)error{
+	return handler.NewSessionManagerError(4001,"not authorized")	
+}
+
+func 
+(smrfar *SessionManagerRestartUnauthorizedError) GetSessions()map[string]*models.Session{
+	return nil
+}
+
+func TestSessionRestartHandlerNotAuthorized(t *testing.T){
+	
+	request := httptest.NewRequest(http.MethodPost,"/logs/sessions/xzy/restart",nil)
+	request.SetPathValue("id","xyz")
+	manager := NewSessionManagerRestartUnauthorized()
+	handler := handler.NewSessionRestartHandler(manager)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response,request)
+	
+	got, err := io.ReadAll(response.Body)
+	if err != nil{
+
+		t.Errorf("unexpected error reading response: %s",err.Error())
+	}
+	if response.Code != http.StatusUnauthorized {
+		t.Errorf("incorrect status code expected:%d got:%d",http.StatusUnauthorized,
+								    response.Code)
+	}
+
+	var restartStatus *models.RestartStatus
+	err = json.Unmarshal(got,&restartStatus)
+	if err != nil {
+		t.Errorf("unexpected error unmarshalling response: %s",err.Error())
+	}
+	if restartStatus.Success {
+
+		t.Error("expected false,got true")
+	}
+}	
