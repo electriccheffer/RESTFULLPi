@@ -335,7 +335,7 @@ func (srh *SessionRestartHandler) ServeHTTP(response http.ResponseWriter,request
 				restartStatus := &models.RestartStatus{Success:true}
 				jsonRestartStatus,err := json.Marshal(restartStatus)
 				if err != nil {
-				
+			
 				}
 				response.WriteHeader(http.StatusConflict)
 				response.Write(jsonRestartStatus)
