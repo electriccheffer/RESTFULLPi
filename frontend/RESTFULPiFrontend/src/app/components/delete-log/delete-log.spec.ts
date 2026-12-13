@@ -30,7 +30,7 @@ describe('DeleteLog', () => {
 
   }); 
 
-  it("Log, but not active",() => {
+  it("Log, but active",() => {
 
     const log:Log = {
       name:"file.gpx",
@@ -44,5 +44,21 @@ describe('DeleteLog', () => {
     expect(button).toBeNull(); 
 
   });
+
+  it("Log, but not active",() => {
+
+      const log:Log = {
+        name:"file.gpx",
+        id:"xyz",
+        active:false
+      }; 
+      fixture.componentRef.setInput('log',log); 
+      fixture.detectChanges();
+      const compiled = fixture.nativeElement as HTMLElement; 
+      const button = compiled.querySelector("button"); 
+      expect(button).not.toBeNull();
+      expect(button?.textContent).toContain("Delete Session"); 
+      
+  }); 
 
 });
