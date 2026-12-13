@@ -1,27 +1,18 @@
-+ Backend developement for POST /logs/sessions/{id}/start (12/7 - 12/11 )
-	- Integration Test
-		* Make consistant error codes 
-		* Refactor tests to passing with new error codes
-		* Test success 
-		* Test not in map 
-		* Test device file errors 
-		* Test write file errors 
-		* Test context errors  
-+ Frontend developement for GET /logs/{id} (12/14 - 12/18)
-	- Componenet Developement 
-	- Service Developement
-+ Backend developement for GET /logs/{id} (12/21 - 12/25)
-	- Handler Developement 
-	- Session Manager Developement 
-	- Integration test 
-+ Frontend developement for DELETE /logs/{id} (12/28 - 1/1)
++ Frontend developement for DELETE /logs/{id} (12/14 - 12/18)
 	- Component Development
 	- Service Development
 	- Integration test
-+ Backend developement for DELETE /logs/{id} (1/4 -1/8)
++ Backend developement for DELETE /logs/{id} (12/21 -12/25)
 	- Handler development 
 	- Session Manager Development 
 	- Integration Test 
++ Frontend developement for GET /logs/{id} (12/28 - 1/1)
+	- Componenet Developement 
+	- Service Developement
++ Backend developement for GET /logs/{id} (1/4 - 1/8)
+	- Handler Developement 
+	- Session Manager Developement 
+	- Integration test 
 + Introduce error logging for uncaught errors (1/11)
 + Stationary Test Sample (1/12)
 + Put into QGIS(1/13)
