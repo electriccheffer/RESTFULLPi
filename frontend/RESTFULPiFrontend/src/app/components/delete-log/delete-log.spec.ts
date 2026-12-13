@@ -2,18 +2,50 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DeleteLog } from './delete-log';
 import { Log } from '../../generated/models/log';
+import {DeleteStatus} from '../../generated/models/delete-status'
+import {DeleteLogService} from '../../services/delete-log.service'
+import { Observable,of, throwError } from 'rxjs';
+
+
+export class MockDeleteLogService extends DeleteLogService{
+
+    status:DeleteStatus = {success:true}; 
+    errorMessage:string = ""; 
+
+    setStatus(status:DeleteStatus):void{
+      this.status = status; 
+    }
+
+    setError(errorMessage:string):void{
+      this.errorMessage = errorMessage; 
+    }
+
+    override deleteLog(id: string): Observable<DeleteStatus> {
+      if(this.errorMessage === ""){
+        return of(this.status); 
+      }
+      else{
+           return throwError(() => ({statusText:this.errorMessage}));   
+      }
+      
+      return of(this.status); 
+    }
+}
+
 
 describe('DeleteLog', () => {
   let component: DeleteLog;
   let fixture: ComponentFixture<DeleteLog>;
-
+  let service: MockDeleteLogService; 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DeleteLog],
+      providers:[{provide:DeleteLogService,useClass:MockDeleteLogService}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeleteLog);
     component = fixture.componentInstance;
+    service = TestBed.inject(DeleteLogService) as MockDeleteLogService; 
     await fixture.whenStable();
   });
 
@@ -59,6 +91,31 @@ describe('DeleteLog', () => {
       expect(button).not.toBeNull();
       expect(button?.textContent).toContain("Delete Session"); 
       
+  });   
+
+  
+  it("Log, with mock service error case ",() => {
+
+    const log:Log = {
+      name:"file.gpx",
+      id:"xyz",
+      active:false
+    }
+    service.setError("some error"); 
+    fixture.componentRef.setInput('log',log); 
+    fixture.detectChanges(); 
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector("button") as HTMLButtonElement; 
+    expect(button).not.toBeNull();
+    expect(button?.textContent).toContain("Delete Session"); 
+    button?.click(); 
+    fixture.detectChanges();
+   
+    const message = compiled.querySelector("p"); 
+    expect(message?.textContent).toContain("some error");
+
+     const refreshedButton = compiled.querySelector("button");
+    expect(refreshedButton).toBeNull();
   }); 
 
 });

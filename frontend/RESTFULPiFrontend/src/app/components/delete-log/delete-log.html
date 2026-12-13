@@ -1,7 +1,9 @@
 @if(log){
-
-    @if(log.active === false){
-        <button>Delete Session</button>
+    @if(errorMessage()){
+        <p>error: {{errorMessage()}}</p>
+    }
+    @else if (log.active === false){
+        <button (click)="deleteLog()">Delete Session</button>
     }
     @else{
 
