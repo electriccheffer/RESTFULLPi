@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DeleteLog } from './delete-log';
+import { Log } from '../../generated/models/log';
 
 describe('DeleteLog', () => {
   let component: DeleteLog;
@@ -28,4 +29,20 @@ describe('DeleteLog', () => {
     expect(button).toBeNull(); 
 
   }); 
+
+  it("Log, but not active",() => {
+
+    const log:Log = {
+      name:"file.gpx",
+      id:"xyz",
+      active: true
+    }; 
+    fixture.componentRef.setInput('log',log); 
+    fixture.detectChanges(); 
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector("button"); 
+    expect(button).toBeNull(); 
+
+  });
+
 });
