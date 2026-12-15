@@ -27,8 +27,6 @@ export class MockDeleteLogService extends DeleteLogService{
       else{
            return throwError(() => ({statusText:this.errorMessage}));   
       }
-      
-      return of(this.status); 
     }
 }
 
