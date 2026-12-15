@@ -25,6 +25,10 @@ describe("Delete Log service unit test", () => {
         httpMock = TestBed.inject(HttpTestingController); 
     }); 
 
+    afterEach(() => {
+        httpMock.verify(); 
+    }); 
+
     it("Should Create",() => {
 
         expect(service).toBeTruthy(); 
@@ -39,8 +43,21 @@ describe("Delete Log service unit test", () => {
             expect(response).toEqual(expected);
         }); 
         const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz"); 
+        expect(request.request.method).toBe("DELETE"); 
         request.flush(expected); 
 
     });
-    
+
+    it("Failed response",() => {
+
+        let expected:DeleteStatus = {success:false}; 
+        let id:string = "xyz"; 
+        service.deleteLog(id).subscribe((response) => {
+            expect(response).toEqual(expected); 
+        }); 
+        const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz")
+        expect(request.request.method).toBe("DELETE"); 
+        request.flush(expected); 
+    }); 
+
 }); 
