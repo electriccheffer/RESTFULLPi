@@ -1,6 +1,7 @@
 import { Component, Input, signal } from '@angular/core';
 import { Log } from '../../generated/models';
 import { DeleteLogService } from '../../services/delete-log.service';
+import { DeleteStatus } from '../../generated/models/delete-status';
 
 @Component({
   selector: 'app-delete-log',
@@ -10,7 +11,8 @@ import { DeleteLogService } from '../../services/delete-log.service';
 })
 export class DeleteLog {
 @Input() log!:Log;
-private service:DeleteLogService; 
+private service:DeleteLogService;
+private status?:DeleteStatus; 
 readonly errorMessage = signal<string | null>(null); 
 
 constructor(service:DeleteLogService){this.service = service}
@@ -21,7 +23,9 @@ deleteLog():void{
     return 
   }
   this.service.deleteLog(this.log.id).subscribe({
-
+    next: (data) => {
+      this.status = data; 
+    },
     error: (err) => {
       this.errorMessage.set(err?.statusText); 
     }
