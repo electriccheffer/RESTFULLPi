@@ -1,7 +1,9 @@
 + Frontend developement for DELETE /logs/{id} (12/14 - 12/18)
-	- Component Development
 	- Service Development
+		* Add LogRefreashService to service and fix unit test http mock requests
 	- Integration test
+		* Log Component
+		* Hompage Component
 + Backend developement for DELETE /logs/{id} (12/21 -12/25)
 	- Handler development 
 	- Session Manager Development 

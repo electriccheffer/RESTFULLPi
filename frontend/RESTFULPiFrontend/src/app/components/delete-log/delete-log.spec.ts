@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DeleteLog } from './delete-log';
 import { Log } from '../../generated/models/log';
 import {DeleteStatus} from '../../generated/models/delete-status'
-import {DeleteLogService} from '../../services/delete-log.service'
+import {DeleteLogService,DeleteService} from '../../services/delete-log.service'
 import { Observable,of, throwError } from 'rxjs';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 
 export class MockDeleteLogService extends DeleteLogService{
@@ -117,3 +119,34 @@ describe('DeleteLog', () => {
   }); 
 
 });
+
+describe("Delete Log Service Integration Test",() => {
+
+  let component:DeleteLog; 
+  let service:DeleteService; 
+  let fixture:ComponentFixture<DeleteLog>; 
+  let httpMock:HttpTestingController; 
+
+  beforeEach(async () => {
+
+    await TestBed.configureTestingModule({
+      imports:[DeleteLog],
+      providers:[{provide:DeleteLogService,useClass:DeleteService},
+                provideHttpClient,
+                provideHttpClientTesting(),
+      ]
+    }).compileComponents();
+
+    httpMock = TestBed.inject(HttpTestingController); 
+    fixture = TestBed.createComponent(DeleteLog); 
+    component = fixture.componentInstance; 
+    service = TestBed.inject(DeleteService);
+    await fixture.whenStable(); 
+  });
+  
+  it("should create",() => {
+
+    expect(component).toBeTruthy(); 
+  }); 
+
+}); 
