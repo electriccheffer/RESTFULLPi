@@ -144,12 +144,17 @@ describe("Delete Log Service Integration Test",() => {
     await fixture.whenStable(); 
   });
   
+  afterEach(() => {
+
+    httpMock.verify();
+  }); 
+
   it("should create integration test Component and Service",() => {
 
     expect(component).toBeTruthy(); 
   }); 
 
-  it("Integration testinitial case non-empty success response ", () => {
+  it("Integration test initial case non-empty success response ", () => {
 
     let log:Log = {
       name:"file.gpx",
@@ -170,9 +175,36 @@ describe("Delete Log Service Integration Test",() => {
     const request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz"); 
     expect(request.request.method).toBe("DELETE");
     request.flush(response); 
-    fixture.detectChanges();     
+    fixture.detectChanges();         
+  }); 
 
+  it("Integration test error case",() => {
+
+    let log:Log = {
+      name:"file.gpx",
+      id:"xyz",
+      active:false
+    }; 
     
+    fixture.componentRef.setInput("log",log); 
+    fixture.detectChanges(); 
+    
+    const compiled = fixture.nativeElement as HTMLElement; 
+    const button = compiled.querySelector("button") as HTMLButtonElement; 
+    expect(button).not.toBeNull();
+    expect(button?.textContent).toContain("Delete Session"); 
+    button?.click(); 
+    fixture.detectChanges();
+    
+    let request = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz"); 
+    expect(request.request.method).toBe("DELETE"); 
+    request.flush({message:"Internal Server Error"},{status:500,statusText:"Internal Server Error"});
+    
+    fixture.detectChanges();
+    let errorText = compiled.querySelector("p") as HTMLElement; 
+    expect(errorText).not.toBeNull();
+    expect(errorText?.textContent).toContain("Internal Server Error"); 
+
   }); 
 
 }); 
