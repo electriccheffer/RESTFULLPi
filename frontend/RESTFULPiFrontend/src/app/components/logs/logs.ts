@@ -8,10 +8,11 @@ import { SessionStop } from '../session-stop/session-stop';
 import {RestartService } from '../../services/session-restart.service';
 import { RefreshLogsService } from '../../services/refresh.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DeleteLog } from '../delete-log/delete-log';
 
 @Component({
   selector: 'app-logs',
-  imports: [CommonModule, SessionStop],
+  imports: [CommonModule, SessionStop, DeleteLog],
   templateUrl: './logs.html',
   styleUrl: './logs.css',
   

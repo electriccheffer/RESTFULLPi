@@ -21,6 +21,10 @@
             <tr>
               <td [attr.data-testid]="'logName-' + log.name">{{ log.name }}</td>
               <td><app-session-stop [log]="log"></app-session-stop></td>
+              <td>
+                  <app-delete-log [attr.data-testid]="'delete-status-' + log.name" [log]="log">
+                  </app-delete-log>
+                </td>
             </tr>
           }
         }

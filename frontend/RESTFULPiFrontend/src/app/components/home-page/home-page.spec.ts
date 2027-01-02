@@ -18,6 +18,7 @@ import { provideMockSessionRestartService } from '../session-stop/session-stop.s
 import { By } from '@angular/platform-browser';
 import { Logs } from '../logs/logs';
 import { RestartService, SessionRestartService } from '../../services/session-restart.service';
+import { DeleteLogService } from '../../services/delete-log.service';
 
 describe('HomePage component level test', () => {
   let component: HomePage;
@@ -33,6 +34,7 @@ describe('HomePage component level test', () => {
       providers:[
         provideHttpClient(),
         provideHttpClientTesting(),
+        DeleteLogService,
         {provide:StatusService,useClass:MockStatusService},
         {provide:LogService,useClass:MockLogService},
         {provide:SessionStartService,useClass:MockSessionStartService},
@@ -124,6 +126,7 @@ describe("HomePage Component Integration Test",() => {
       imports:[HomePage],
       providers:[
         provideHttpClient(),
+        DeleteLogService,
         provideHttpClientTesting(),
         ... provideMockSessionRestartService(), 
       ]
@@ -331,7 +334,8 @@ describe("Homepage Integration test Logs, Session Stop",() => {
       providers:[
         provideHttpClient(),
         provideHttpClientTesting(),  
-        ... provideMockSessionRestartService(), 
+        ... provideMockSessionRestartService(),
+        DeleteLogService
       ]
 
     });
@@ -461,6 +465,7 @@ describe("Integration test Session Restart and Homepage component",() => {
         provideHttpClient(),
         provideHttpClientTesting(),  
         ... provideMockSessionRestartService(),
+        DeleteLogService,
         {provide:RestartService, useClass:SessionRestartService} 
       ]
 

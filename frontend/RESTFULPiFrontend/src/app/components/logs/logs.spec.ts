@@ -16,6 +16,8 @@ import { provideMockSessionRestartService } from '../session-stop/session-stop.s
 import { RefreshLogsService } from '../../services/refresh.service';
 import { RestartStatus, StopStatus } from '../../generated/models/stop-status';
 import { RestartService, SessionRestartService } from '../../services/session-restart.service';
+import { DeleteStatus } from '../../generated/models/delete-status';
+import { DeleteLogService, DeleteService } from '../../services/delete-log.service';
 @Injectable({
 
   providedIn:'root',
@@ -59,7 +61,7 @@ describe('Logs', () => {
         provide:LogService,
         useClass:MockLogService
 
-      }, ... provideMockSessionRestartService(), ]
+      },DeleteLogService, ... provideMockSessionRestartService(), ]
     }).compileComponents();
     mockLogService = TestBed.inject(LogService)as unknown as MockLogService;
     fixture = TestBed.createComponent(Logs);
@@ -144,6 +146,7 @@ describe("Logs Component LogService Integration test",() => {
       imports:[Logs],
       providers:[
         LogService,
+        DeleteLogService,
         provideHttpClient(),
         provideHttpClientTesting(),
         ... provideMockSessionRestartService(), 
@@ -266,6 +269,7 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
         provideHttpClientTesting(),
         SessionStart,
         Logs,
+        DeleteLogService,
         ... provideMockSessionRestartService(), 
       ]
     }).compileComponents();
@@ -367,7 +371,8 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
           SessionStartService,
           provideHttpClient(),
           provideHttpClientTesting(),
-          ... provideMockSessionRestartService(), 
+          ... provideMockSessionRestartService(),
+          DeleteLogService
         ]
       });
       fixture = TestBed.createComponent(Logs);
@@ -489,6 +494,7 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
             provideHttpClientTesting(),
             RefreshLogsService,
             LogService,
+            DeleteLogService,
             ... provideMockSessionRestartService()
           ]
         }).compileComponents(); 
@@ -545,6 +551,7 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
         providers:[
           provideHttpClient(),
           provideHttpClientTesting(),
+          DeleteLogService,
           {provide:RestartService,useClass:SessionRestartService}
         ]
       }).compileComponents(); 
@@ -663,5 +670,72 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
       expect(errorMessage).not.toBeNull(); 
       expect(errorMessage?.textContent).toContain("Error Starting Log");
     });
+
+  });
+  
+
+  describe("Integration test DeleteLog and Log components",() => {
+
+    let component:Logs; 
+    let fixture:ComponentFixture<Logs>; 
+    let httpMock:HttpTestingController; 
+    beforeEach(() => {
+      TestBed.configureTestingModule({
+        providers:[provideHttpClient(),
+          provideHttpClientTesting(),
+          RestartService,
+          {provide:DeleteLogService,useClass:DeleteService}
+        ]
+      }).compileComponents();
+      fixture = TestBed.createComponent(Logs); 
+      component = fixture.componentInstance; 
+      httpMock = TestBed.inject(HttpTestingController);
+    }); 
+
+    afterEach(() => {
+      httpMock.verify();
+    });
+
+    it("Integration Test Non-Empty list successful delete",() => {
+
+        let logOne:Log = {
+            name:"file.gpx",
+            id:"xyz",
+            active:false
+        }; 
+        
+        let logTwo:Log = {
+            name:"fileTwo.gpx",
+            id:"lmno",
+            active:true
+        };
+        
+        let logs:Log[] = [logOne,logTwo];
+        
+        fixture.detectChanges();
+        
+        const request = httpMock.expectOne("http://192.168.4.1:8080/logs"); 
+        expect(request.request.method).toBe("GET"); 
+        request.flush(logs); 
+        
+        fixture.detectChanges(); 
+        
+        const compiled = fixture.nativeElement as HTMLElement; 
+        const button = compiled.querySelector(`[data-testid="delete-status-${logOne.name}"] button`) as HTMLButtonElement; 
+        expect(button).not.toBeNull(); 
+      
+        button.click(); 
+        
+        fixture.detectChanges(); 
+        const deleteResponse:DeleteStatus = {success:true}; 
+        const deleteRequest = httpMock.expectOne("http://192.168.4.1:8080/logs/sessions/xyz"); 
+        expect(deleteRequest.request.method).toBe("DELETE"); 
+        deleteRequest.flush(deleteResponse);
+
+        let refreshedLogs:Log[] = [logTwo]; 
+        const refreshRequest = httpMock.expectOne("http://192.168.4.1:8080/logs"); 
+        expect(refreshRequest.request.method).toBe("GET"); 
+        refreshRequest.flush(refreshedLogs); 
+    }); 
 
   }); 
