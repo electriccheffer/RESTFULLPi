@@ -724,6 +724,9 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
         const button = compiled.querySelector(`[data-testid="delete-status-${logOne.name}"] button`) as HTMLButtonElement; 
         expect(button).not.toBeNull(); 
       
+        const nonButton = compiled.querySelector(`[data-testid="delete-status-${logTwo.name}"] button`) as HTMLButtonElement
+        expect(nonButton).toBeNull();
+        
         button.click(); 
         
         fixture.detectChanges(); 
@@ -737,5 +740,6 @@ describe("Integration Test with Logs and SessionStartComponent",()=>{
         expect(refreshRequest.request.method).toBe("GET"); 
         refreshRequest.flush(refreshedLogs); 
     }); 
+
 
   }); 
